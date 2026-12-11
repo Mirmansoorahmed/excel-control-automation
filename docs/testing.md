@@ -19,7 +19,7 @@ in tests and demos is synthetic.
 Run everything:
 
 ```bash
-.venv/bin/python -m pytest -q        # 79 passed at time of writing
+.venv/bin/python -m pytest -q        # 91 passed at time of writing
 .venv/bin/ruff check src tests demo tools
 ```
 
@@ -51,7 +51,7 @@ Preconditions: fresh checkout, `.venv` installed, demo generated
    5 findings. Open `demo/findings-broken.md`; each finding names
    rule, severity, cell, expected vs. actual.
 2. **Quantitative wave.** Run the SE-Auftrag demo command. Expect
-   exit 1, 2,347 orders, 360 open Auffälligkeiten (226 age +
+   exit 1, 2,356 orders, 429 open Auffälligkeiten (239 age +
    134 documents) at seed 20261211, as-of 2026-12-11. Open
    `demo/auffaelligkeiten.xlsx`: filter by one Bearbeiter; check
    due dates are creation + 3 calendar months; check the Summary

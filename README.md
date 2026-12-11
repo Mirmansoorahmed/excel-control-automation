@@ -141,20 +141,20 @@ synthetic (fictional company, invented names/applications).
 
 ```bash
 # Synthetic demo: seeded population model (~800/month for a year),
-# export slice = open backlog + recent closures (2,347 rows),
+# export slice = open backlog + recent closures (2,356 rows),
 # findings emerge from the model, not planted blocks
 python demo/generate_se_demo.py
 control-check se-auftraege demo/se-auftraege-export.csv se-rules.yaml \
   --as-of 2026-12-11 \
   --excel demo/auffaelligkeiten.xlsx --json demo/auffaelligkeiten.json
-# -> FAIL — 360 open Auffaelligkeit(en) ... (exit 1)
+# -> FAIL — 429 open Auffaelligkeit(en) ... (exit 1)
 
 # Optional flag-only qualitative triage: real demo files first
 python demo/generate_demo_documents.py
 control-check se-auftraege demo/se-auftraege-export.csv se-rules.yaml \
   --as-of 2026-12-11 --qualitative-dir demo/documents \
   --json demo/auffaelligkeiten-qualitative-files.json
-# -> 365 open (360 quantitative + 5 document flags of 10 files)
+# -> 434 open (429 quantitative + 5 document flags of 10 files)
 # Or flag-only triage on synthetic text extracts
 control-check se-auftraege demo/se-auftraege-export.csv se-rules.yaml \
   --as-of 2026-12-11 --qualitative demo/qualitative-documents.csv \
@@ -185,7 +185,7 @@ New rule = new entry in `rules.yaml`. See [`docs/controls.md`](docs/controls.md)
 
 ```bash
 .venv/bin/python -m pytest -q
-# 79 passed
+# 91 passed
 ```
 
 Tests cover every rule (pass + fail), CLI exit codes, the read-only
@@ -225,4 +225,25 @@ excel-control-automation/
 ├── docs/                 # phases, architecture, testing, decisions, controls, security, demo data
 ├── tools/                # architecture diagram generator (Pillow)
 └── interview-story.md    # German 60–90s interview story + draft CV bullets
+```
+
+## Tools, DORA/ECB controls, AI + workflow
+
+- Every tool she mentioned (Octane, TIM Flow, SharePoint board,
+  Outlook, Excel, team Python script, DekaGPT, Teams/Planner):
+  [`docs/tools.md`](docs/tools.md)
+- DORA + ECB/EZB (EBA distinguished) control mapping and the
+  three new implemented controls (four-eyes, evidence freshness,
+  ICT third-party register): [`docs/dora-ecb-controls.md`](docs/dora-ecb-controls.md),
+  machine-readable [`controls-catalogue.yaml`](controls-catalogue.yaml)
+- End-to-end automation beyond a script: deterministic rules +
+  AI pre-check (mock provider in code, `--ai-triage mock`,
+  flag-only, human decides) + TIM Flow primary / Jira proposal:
+  [`docs/ai-and-workflow.md`](docs/ai-and-workflow.md)
+
+```bash
+control-check se-auftraege demo/se-auftraege-export.csv se-rules.yaml \
+  --as-of 2026-12-11 --qualitative demo/qualitative-documents.csv \
+  --ai-triage mock --json demo/auffaelligkeiten-ai.json
+# -> 443 open (429 quantitative + qualitative + AI pre-check flags)
 ```

@@ -103,6 +103,13 @@ _HEADER_ALIASES: dict[str, set[str]] = {
         "kontrolldatum", "controldate", "prüfdatum", "pruefdatum",
         "kontrolltermin",
     },
+    "freigeber": {"freigeber", "approver", "genehmiger", "freigabevon"},
+    "criticality": {"kritikalitaet", "kritikalität", "criticality",
+                    "kritisch"},
+    "ict_provider": {"ictdienstleister", "dienstleister", "provider",
+                     "ictprovider", "drittanbieter"},
+    "register_entry": {"registereintrag", "register", "registerentry",
+                       "iminformationsregister"},
 }
 
 FINDING_COLUMNS = [
@@ -193,6 +200,17 @@ class SEConfig:
     required_sections: tuple[str, ...] = tuple(DEFAULT_REQUIRED_SECTIONS)
     placeholder_texts: tuple[str, ...] = tuple(DEFAULT_PLACEHOLDERS)
     approval_section: str = "Freigabe"
+    # DORA/ECB-derived controls (docs/dora-ecb-controls.md).
+    four_eyes: bool = True
+    severity_four_eyes: str = "high"
+    # (evidence name, max age months, criticalities it applies to)
+    evidence_freshness: tuple[tuple[str, int, tuple[str, ...]], ...] = (
+        ("Sicherheitstest", 12, ("kritisch",)),
+        ("Backuptest", 12, ("kritisch",)),
+    )
+    severity_evidence: str = "high"
+    third_party_register_required: bool = True
+    severity_third_party: str = "high"
 
     def __post_init__(self) -> None:
         for name in ("age_gt_months", "document_due_months"):
@@ -201,7 +219,8 @@ class SEConfig:
                     or value < 0:
                 raise SEError(f"{name} must be a non-negative integer")
         for name in ("severity_age", "severity_documents",
-                     "severity_qualitative"):
+                     "severity_qualitative", "severity_four_eyes",
+                     "severity_evidence", "severity_third_party"):
             if getattr(self, name) not in SEVERITIES:
                 raise SEError(
                     f"{name} must be one of {', '.join(SEVERITIES)}"
@@ -217,6 +236,11 @@ class SEConfig:
                 raise SEError(f"{name} contains duplicates")
         if not str(self.control).strip():
             raise SEError("control must not be empty")
+        for ev_name, ev_months, _crit in self.evidence_freshness:
+            if not str(ev_name).strip() or not isinstance(ev_months, int) \
+                    or isinstance(ev_months, bool) or ev_months <= 0:
+                raise SEError("evidence_freshness entries need a name "
+                              "and positive max_age_months")
         if not str(self.approval_section).strip():
             raise SEError("approval_section must not be empty")
 
@@ -258,7 +282,9 @@ def load_se_config(path: str | Path | None) -> SEConfig:
         "control", "age_gt_months", "document_due_months",
         "required_documents", "severity_age",
         "severity_documents", "severity_qualitative", "qualitative",
-        "version",
+        "version", "four_eyes", "severity_four_eyes",
+        "evidence_freshness", "severity_evidence", "third_party",
+        "severity_third_party",
     }
     unknown = set(raw) - allowed
     if unknown:
@@ -284,6 +310,31 @@ def load_se_config(path: str | Path | None) -> SEConfig:
                           "of non-empty strings")
         return tuple(value)
 
+    evidence_raw = raw.get("evidence_freshness")
+    evidence = None
+    if evidence_raw is not None:
+        if not isinstance(evidence_raw, list):
+            raise SEError(f"SE rule file {path}: 'evidence_freshness' "
+                          "must be a list")
+        parsed = []
+        for item in evidence_raw:
+            if not isinstance(item, dict) or set(item) - {
+                    "name", "max_age_months", "criticalities"}:
+                raise SEError(f"SE rule file {path}: evidence_freshness "
+                              "entries need name/max_age_months/"
+                              "criticalities only")
+            crit = item.get("criticalities") or []
+            if not isinstance(crit, list) or not all(
+                    isinstance(c, str) for c in crit):
+                raise SEError(f"SE rule file {path}: criticalities "
+                              "must be a list of strings")
+            parsed.append((str(item.get("name", "")),
+                           item.get("max_age_months"), tuple(crit)))
+        evidence = tuple(parsed)
+    third = raw.get("third_party") or {}
+    if not isinstance(third, dict) or set(third) - {"register_required"}:
+        raise SEError(f"SE rule file {path}: 'third_party' may only "
+                      "contain register_required")
     defaults = SEConfig()
     return SEConfig(
         control=str(raw.get("control", defaults.control)),
@@ -314,6 +365,18 @@ def load_se_config(path: str | Path | None) -> SEConfig:
         approval_section=str(
             qualitative.get("approval_section", defaults.approval_section)
         ),
+        four_eyes=bool(raw.get("four_eyes", defaults.four_eyes)),
+        severity_four_eyes=raw.get(
+            "severity_four_eyes", defaults.severity_four_eyes),
+        evidence_freshness=(evidence if evidence is not None
+                            else defaults.evidence_freshness),
+        severity_evidence=raw.get(
+            "severity_evidence", defaults.severity_evidence),
+        third_party_register_required=bool(third.get(
+            "register_required",
+            defaults.third_party_register_required)),
+        severity_third_party=raw.get(
+            "severity_third_party", defaults.severity_third_party),
     )
 
 
@@ -330,6 +393,12 @@ class SEAuftrag:
     documents: tuple[str, ...] = ()
     control: str = ""
     control_date: str = ""
+    freigeber: str = ""
+    criticality: str = ""
+    ict_provider: str = ""
+    register_entry: str = ""
+    # (evidence name, date or None) for columns present in export
+    evidence_dates: tuple[tuple[str, date | None], ...] = ()
 
     @property
     def status_kind(self) -> str:
@@ -431,6 +500,9 @@ def _rows_to_orders(
     """
     field_by_col: dict[int, str] = {}
     doc_by_col: dict[int, str] = {}
+    evidence_by_col: dict[int, str] = {}
+    evidence_norm = {_normalize(n): n
+                     for n, _m, _c in config.evidence_freshness}
     required_norm = {_normalize(d): d for d in config.required_documents}
     for index, header in enumerate(headers):
         norm = _normalize(header)
@@ -448,7 +520,11 @@ def _rows_to_orders(
             # Per-document column: "Architektur", "Dok Architektur",
             # "doc_architektur", "Dokument Sicherheit", ...
             stripped = re.sub(r"^(dok|doc|dokument)", "", norm)
-            if norm in required_norm:
+            ev_match = [orig for en, orig in evidence_norm.items()
+                        if en in norm]
+            if ev_match:
+                evidence_by_col[index] = ev_match[0]
+            elif norm in required_norm:
                 doc_by_col[index] = required_norm[norm]
             elif stripped in required_norm:
                 doc_by_col[index] = required_norm[stripped]
@@ -462,12 +538,16 @@ def _rows_to_orders(
     for row_number, row in enumerate(rows, start=2):
         values: dict[str, Any] = {}
         documents: list[str] = []
+        evidence: list[tuple[str, date | None]] = []
         for index, value in enumerate(row):
             if index in field_by_col:
                 values[field_by_col[index]] = value
             if index in doc_by_col and str(value or "").strip().lower() \
                     in _TRUE_VALUES:
                 documents.append(doc_by_col[index])
+            if index in evidence_by_col:
+                evidence.append((evidence_by_col[index], _parse_date(
+                    value, f"{source} row {row_number}")))
         se_id = str(values.get("se_id") or "").strip()
         if not se_id:
             continue  # blank separator row in the export
@@ -486,6 +566,12 @@ def _rows_to_orders(
             documents=tuple(documents),
             control=str(values.get("control") or "").strip(),
             control_date=str(values.get("control_date") or "").strip(),
+            freigeber=str(values.get("freigeber") or "").strip(),
+            criticality=str(values.get("criticality") or "").strip(),
+            ict_provider=str(values.get("ict_provider") or "").strip(),
+            register_entry=str(
+                values.get("register_entry") or "").strip(),
+            evidence_dates=tuple(evidence),
         ))
     seen: set[str] = set()
     duplicates: list[str] = []
@@ -609,6 +695,8 @@ def run_se_checks(
     as_of = as_of or date.today()
     findings: list[Auffaelligkeit] = []
     seen_ids: Counter[str] = Counter()
+    seen_evidence: set[tuple[str, str]] = set()
+    seen_third: set[tuple[str, str]] = set()
     for order in orders:
         base = _finding_base(order, config, as_of, first_seen)
         problems = []
@@ -661,6 +749,60 @@ def run_se_checks(
                 actual="missing: " + ", ".join(missing),
                 severity=config.severity_documents, **base,
             ))
+        # Four-eyes / segregation of duties (DORA Art. 9, EBA ICT):
+        # approver must not be the person who did the work.
+        if config.four_eyes and order.freigeber and order.bearbeiter \
+                and _normalize(order.freigeber) == _normalize(
+                    order.bearbeiter):
+            findings.append(Auffaelligkeit(
+                id=make_id("FOUR-EYES"), type="quantitative",
+                expected="Freigeber different from Bearbeiter "
+                         "(four-eyes principle)",
+                actual=f"Bearbeiter and Freigeber both "
+                       f"{order.bearbeiter!r}",
+                severity=config.severity_four_eyes, **base))
+        # Evidence freshness (DORA Art. 24-25 testing, Art. 11-12
+        # backup/recovery): only where export carries the column.
+        ev_dates = dict(order.evidence_dates)
+        for ev_name, max_months, crits in config.evidence_freshness:
+            if ev_name not in ev_dates:
+                continue
+            if crits and _normalize(order.criticality) not in {
+                    _normalize(c) for c in crits}:
+                continue
+            ev_date = ev_dates[ev_name]
+            # Evidence is application-level: one finding per
+            # application + evidence type, not per SE-Auftrag.
+            ev_key = (_normalize(order.application), ev_name)
+            if ev_key in seen_evidence:
+                continue
+            seen_evidence.add(ev_key)
+            if ev_date is None or as_of > add_months(ev_date, max_months):
+                findings.append(Auffaelligkeit(
+                    id=make_id("EVIDENCE-" + _normalize(ev_name).upper()),
+                    type="quantitative",
+                    expected=f"{ev_name} evidence not older than "
+                             f"{max_months} months",
+                    actual=(f"{ev_name} evidence "
+                            + (ev_date.isoformat() if ev_date
+                               else "missing")),
+                    severity=config.severity_evidence, **base))
+        # ICT third-party register (DORA Art. 28): provider named
+        # but no register entry recorded.
+        third_key = (_normalize(order.application),
+                     _normalize(order.ict_provider))
+        if config.third_party_register_required and order.ict_provider \
+                and third_key not in seen_third \
+                and order.register_entry.strip().lower() \
+                not in _TRUE_VALUES:
+            seen_third.add(third_key)
+            findings.append(Auffaelligkeit(
+                id=make_id("THIRD-PARTY"), type="quantitative",
+                expected="ICT provider in register of information "
+                         "(DORA Art. 28)",
+                actual=f"provider {order.ict_provider!r}, register "
+                       f"entry {order.register_entry or 'missing'!r}",
+                severity=config.severity_third_party, **base))
     findings.sort(key=lambda f: f.id)
     return findings
 

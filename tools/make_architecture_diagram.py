@@ -13,15 +13,16 @@ ROOT = Path(__file__).resolve().parent.parent
 W, H = 1680, 980
 # x, y, w, h, title, purpose, planned
 BOXES = [
-    (60, 170, 250, 115, "Export CSV / Excel", "SE-Auftraege, read-only", False),
+    (60, 170, 250, 115, "Octane export CSV/Excel", "SE-Auftraege, read-only", False),
     (380, 170, 250, 115, "Ingest + normalise", "headers, dates, status", False),
-    (700, 170, 250, 115, "Quantitative checks", "age + documents due", False),
+    (700, 170, 250, 115, "Quantitative checks", "age/docs/4-eyes/evidence", False),
     (1020, 170, 250, 115, "Findings", "Excel + JSON", False),
-    (1340, 170, 280, 115, "TIM Flow (planned)", "workflow tasks, planned", True),
+    (1340, 170, 280, 115, "TIM Flow / Jira (planned)", "workflow tasks, planned", True),
     (1340, 390, 280, 115, "Reply + reminder (planned)", "2-week, human approves", True),
     (1020, 390, 250, 115, "Re-check verify", "never blind-close", False),
     (380, 390, 250, 115, "Evidence pack (planned)", "hash + rules version", True),
-    (700, 390, 250, 115, "Document files + triage", "pdf/docx/xlsx, flag only", False),
+    (700, 390, 250, 115, "Document files + AI triage",
+     "mock provider, flag only", False),
     (1080, 55, 250, 70, "se-rules.yaml", "thresholds + documents", False),
     (60, 680, 250, 115, "Workbook .xlsx", "read-only, no macros", False),
     (380, 680, 250, 115, "WorkbookView", "formulas + values", False),

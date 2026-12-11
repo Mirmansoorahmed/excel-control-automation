@@ -1,5 +1,5 @@
-SE-Auftragsnummer;Anwendung;Kritikalität;DORA-Thema;Bearbeiter;Verantwortlicher;Erstelldatum;Status;Abschlussdatum;Dokumente
-SE-EDGE-001;Depotverwaltung;kritisch;ICT-Risikomanagement;Anna Berger;Markus Seidel;2026-09-11;offen;;"Architektur; Sicherheit; Testkonzept; Freigabe"
-SE-EDGE-002;Depotverwaltung;kritisch;ICT-Risikomanagement;Anna Berger;Markus Seidel;2026-09-10;offen;;"Architektur; Sicherheit; Testkonzept; Freigabe"
-SE-EDGE-003;Orderrouting;kritisch;Resilienztests;Lukas Hoffmann;Jens Krawczyk;2026-01-15;abgeschlossen;2026-03-02;"Architektur; Sicherheit; Testkonzept; Freigabe"
-SE-EDGE-004;Orderrouting;kritisch;Resilienztests;Lukas Hoffmann;Jens Krawczyk;2026-01-15;abgeschlossen;2026-03-02;"Architektur; Sicherheit"
+SE-Auftragsnummer;Anwendung;Kritikalität;DORA-Thema;Bearbeiter;Verantwortlicher;Freigeber;Erstelldatum;Status;Abschlussdatum;Dokumente;ICT-Dienstleister;Register-Eintrag;Nachweis Sicherheitstest Datum;Nachweis Backuptest Datum
+SE-EDGE-001;Depotverwaltung;kritisch;ICT-Risikomanagement;Anna Berger;Markus Seidel;Markus Seidel;2026-09-11;offen;;"Architektur; Sicherheit; Testkonzept; Freigabe";;;2026-06-01;2026-06-01
+SE-EDGE-002;Depotverwaltung;kritisch;ICT-Risikomanagement;Anna Berger;Markus Seidel;Markus Seidel;2026-09-10;offen;;"Architektur; Sicherheit; Testkonzept; Freigabe";;;2026-06-01;2026-06-01
+SE-EDGE-003;Orderrouting;kritisch;Resilienztests;Lukas Hoffmann;Jens Krawczyk;Jens Krawczyk;2026-01-15;abgeschlossen;2026-03-02;"Architektur; Sicherheit; Testkonzept; Freigabe";;;2026-06-01;2026-06-01
+SE-EDGE-004;Orderrouting;kritisch;Resilienztests;Lukas Hoffmann;Jens Krawczyk;Jens Krawczyk;2026-01-15;abgeschlossen;2026-03-02;"Architektur; Sicherheit";;;2026-06-01;2026-06-01

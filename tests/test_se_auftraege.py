@@ -332,14 +332,19 @@ def test_cli_se_demo_end_to_end_and_verify_mode(tmp_path):
 
     # Fresh export where one flagged order is now closed + complete:
     # that finding verifies, the rest stay open -> still exit 1.
+    target = next(f for f in payload["findings"]
+                  if f["id"].endswith("-AGE"))
+    target_count = sum(1 for f in payload["findings"]
+                       if f["se_auftrag"] == target["se_auftrag"])
     fresh = tmp_path / "fresh.csv"
     fresh.write_text(
         "SE-Auftragsnummer;Anwendung;Bearbeiter;Verantwortlicher;"
         "Erstelldatum;Status;Dokumente\n"
-        "SE-2026-00082;Zahlungsverkehr;Katharina Vogel;Sabine Roth;"
-        "2025-12-03;"
-        "abgeschlossen;\"Architektur; Sicherheit; Testkonzept; "
-        "Freigabe\"\n",
+        f"{target['se_auftrag']};{target['application']};"
+        f"{target['bearbeiter']};{target['verantwortlicher']};"
+        f"{target['created']};"
+        'abgeschlossen;"Architektur; Sicherheit; Testkonzept; '
+        'Freigabe"\n',
         encoding="utf-8",
     )
     verify_json = tmp_path / "verified.json"
@@ -351,9 +356,9 @@ def test_cli_se_demo_end_to_end_and_verify_mode(tmp_path):
     assert code == 1
     verified = json.loads(verify_json.read_text(encoding="utf-8"))
     statuses = [f["status"] for f in verified["findings"]]
-    assert statuses.count("verified") == 1
-    assert statuses.count("open") == EXPECTED["total_findings"] - 1
-
+    assert statuses.count("verified") == target_count
+    assert statuses.count("open") == (
+        EXPECTED["total_findings"] - target_count)
 
 def test_cli_se_qualitative_demo(tmp_path):
     json_out = tmp_path / "qual.json"

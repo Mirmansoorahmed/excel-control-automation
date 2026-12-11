@@ -24,12 +24,17 @@ workflow system.
 | `evaluator.py` | Minimal safe formula evaluation (SUM/arithmetic) |
 | `engine.py` | Six workbook rule checkers → findings |
 | `report.py` | Workbook findings as Markdown + JSON |
-| `se_auftraege.py` | SE-Auftrag ingest, quantitative checks, qualitative triage, re-check verify, findings Excel/JSON |
+| `se_auftraege.py` | SE-Auftrag ingest, quantitative checks (age/documents/four-eyes/evidence/third-party), qualitative triage, re-check verify, findings Excel/JSON |
+| `ai_triage.py` | Pluggable AI pre-check interface + deterministic mock provider, flag-only, human review enforced |
+| `documents.py` | Real document files (pdf/docx/xlsx/txt) opened, triage-flagged |
 | `demo/generate_se_demo.py` | Seeded synthetic population + export slice |
 | `se-rules.yaml` / `rules.yaml` | Declarative thresholds and rules |
 
-Planned, not in code: TIM Flow adapter, reminder/reply handling,
-evidence pack, scheduler, Octane API adapter. They are dashed in
+Planned, not in code: TIM Flow adapter, Jira adapter (proposal),
+real internal LLM provider, reminder/reply handling,
+evidence pack, scheduler, Octane API adapter.
+Tools inventory: `tools.md`. DORA/ECB mapping: `dora-ecb-controls.md`.
+AI + workflow design: `ai-and-workflow.md`. They are dashed in
 the diagram and designed in `docs/phases.md` (Phases 3–6).
 
 ## Flow 1 — SE-Auftrag control (main)
@@ -158,7 +163,7 @@ not the constraint — governance is. Therefore:
   credentials, no secrets; any future interface adapter (Phase 6)
   gets credentials from the team's secret store, never from code.
 
-Storage estimate: demo export slice 2,347 rows ≈ 0.38 MB CSV;
+Storage estimate: demo export slice 2,356 rows ≈ 0.38 MB CSV;
 findings Excel ≈ 0.11 MB, JSON ≈ 0.24 MB. A full year of quarterly
 waves with evidence packs stays well under 100 MB.
 

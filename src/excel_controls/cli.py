@@ -20,6 +20,7 @@ from datetime import date
 from pathlib import Path
 
 from . import __version__
+from .ai_triage import ai_triage_findings, get_provider
 from .documents import (
     document_file_findings,
     load_document_manifest,
@@ -110,6 +111,11 @@ def build_se_parser() -> argparse.ArgumentParser:
         help="Folder with files named SE-12345__Architektur.pdf; "
              "opened and triage-flagged, never auto-passed")
     parser.add_argument(
+        "--ai-triage", default=None, metavar="PROVIDER",
+        help="AI pre-check provider for --qualitative extracts "
+             "(only 'mock' ships here; flag-only, human decides, "
+             "no network)")
+    parser.add_argument(
         "--previous", default=None, metavar="FINDINGS.json",
         help="Previous findings JSON: verify against this fresh "
              "export (verified only if closed and documents complete)")
@@ -136,6 +142,10 @@ def _main_se(argv: list[str]) -> int:
                 extracts = load_document_extracts(args.qualitative)
                 findings = findings + triage_findings(
                     extracts, config, as_of)
+                if args.ai_triage:
+                    findings = findings + ai_triage_findings(
+                        extracts, config, as_of,
+                        get_provider(args.ai_triage))
             if args.qualitative_files:
                 findings = findings + document_file_findings(
                     load_document_manifest(args.qualitative_files),
@@ -144,7 +154,7 @@ def _main_se(argv: list[str]) -> int:
                 findings = findings + document_file_findings(
                     scan_document_dir(args.qualitative_dir),
                     config, as_of)
-    except SEError as exc:
+    except (SEError, ValueError) as exc:
         print(f"control-check: error: {exc}", file=sys.stderr)
         return 2
     try:

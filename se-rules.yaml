@@ -35,3 +35,21 @@ se_auftraege:
       - xxx
       - platzhalter
     approval_section: Freigabe
+
+  # DORA/ECB-derived controls (docs/dora-ecb-controls.md).
+  # Four-eyes: Freigeber must differ from Bearbeiter.
+  four_eyes: true
+  # Evidence freshness for critical applications: security-test
+  # and backup/restore-test evidence not older than 12 months.
+  # Only checked where the export carries the evidence column.
+  evidence_freshness:
+    - name: Sicherheitstest
+      max_age_months: 12
+      criticalities: [kritisch]
+    - name: Backuptest
+      max_age_months: 12
+      criticalities: [kritisch]
+  # ICT provider named => register-of-information entry required
+  # (DORA Art. 28).
+  third_party:
+    register_required: true

@@ -1,0 +1,112 @@
+# Control catalogue for the team automation review she described:
+# "welche Kontrollen können wir auch wirklich automatisieren"
+# (interview 00:20:00). Sources are labelled honestly:
+# evidence_basis interview = she said it; regulation = DORA/ECB/EBA
+# text; team-to-confirm = our assumption, team must confirm.
+# This is a lab catalogue, not a real bank control list.
+version: 1
+controls:
+  - id: CTRL-AGE-3M
+    name: "SE-Auftrag open longer than 3 months"
+    source: "Interview (Quantitätsprüfung 4x/year); DORA Art. 9 change management"
+    frequency: quarterly
+    automatable: automate
+    owner_role: "SE-Prozess control team"
+    evidence_basis: interview
+    status_in_code: implemented
+  - id: CTRL-DOCS-COMPLETE
+    name: "Required documents uploaded"
+    source: "Interview; DORA Art. 8-9 identification/protection"
+    frequency: quarterly
+    automatable: automate
+    owner_role: "SE-Prozess control team"
+    evidence_basis: interview
+    status_in_code: implemented
+  - id: CTRL-QUAL-TEMPLATE
+    name: "Document content vs template (empty/placeholder/sections)"
+    source: "Interview (Qualitätsprüfung 2x/year, human must look)"
+    frequency: half-yearly
+    automatable: triage-flag
+    owner_role: "SE-Prozess control team"
+    evidence_basis: interview
+    status_in_code: implemented-flag-only
+  - id: CTRL-FOUR-EYES
+    name: "Approver differs from Bearbeiter (segregation of duties)"
+    source: "DORA Art. 9; EBA/GL/2019/04 ICT security (historical, now DORA)"
+    frequency: quarterly
+    automatable: automate
+    owner_role: "Application owner"
+    evidence_basis: regulation
+    status_in_code: implemented
+  - id: CTRL-EVIDENCE-SECURITY-TEST
+    name: "Security-test evidence not older than 12 months (critical apps)"
+    source: "DORA Art. 24-25 resilience testing"
+    frequency: quarterly
+    automatable: automate
+    owner_role: "Application owner / security"
+    evidence_basis: regulation
+    status_in_code: implemented
+  - id: CTRL-EVIDENCE-BACKUP-TEST
+    name: "Backup/restore-test evidence not older than 12 months (critical apps)"
+    source: "DORA Art. 11-12 response, recovery, backup"
+    frequency: quarterly
+    automatable: automate
+    owner_role: "Application owner / operations"
+    evidence_basis: regulation
+    status_in_code: implemented
+  - id: CTRL-THIRD-PARTY-REGISTER
+    name: "ICT provider present in register of information"
+    source: "DORA Art. 28; ECB cloud outsourcing guide (EZB)"
+    frequency: quarterly
+    automatable: automate
+    owner_role: "Third-party risk / application owner"
+    evidence_basis: regulation
+    status_in_code: implemented
+  - id: CTRL-ACCESS-REVIEW
+    name: "Privileged access review evidence present and fresh"
+    source: "DORA Art. 9 access control; EZB supervisory expectations"
+    frequency: half-yearly
+    automatable: triage-flag
+    owner_role: "IAM / application owner"
+    evidence_basis: regulation
+    status_in_code: catalogue-only
+  - id: CTRL-INCIDENT-REPORTING
+    name: "Major ICT incident classification and reporting timelines met"
+    source: "DORA Art. 17-23 incident management/reporting"
+    frequency: event-driven
+    automatable: human-only
+    owner_role: "Incident management"
+    evidence_basis: regulation
+    status_in_code: catalogue-only
+  - id: CTRL-RESILIENCE-TESTING
+    name: "Resilience testing programme incl. TLPT where designated"
+    source: "DORA Art. 24-27, TLPT Art. 26"
+    frequency: yearly
+    automatable: human-only
+    owner_role: "Operational resilience"
+    evidence_basis: regulation
+    status_in_code: catalogue-only
+  - id: CTRL-CHANGE-APPROVAL
+    name: "Change approved before release, emergency changes ratified"
+    source: "DORA Art. 9(4) ICT change management"
+    frequency: quarterly
+    automatable: triage-flag
+    owner_role: "Change management"
+    evidence_basis: regulation
+    status_in_code: catalogue-only
+  - id: CTRL-EXIT-STRATEGY
+    name: "Exit strategy for critical ICT providers documented and tested"
+    source: "DORA Art. 28-30; ECB cloud outsourcing guide (EZB)"
+    frequency: yearly
+    automatable: triage-flag
+    owner_role: "Third-party risk"
+    evidence_basis: regulation
+    status_in_code: catalogue-only
+  - id: CTRL-ISM-INTERNAL
+    name: "ISM and internal Vorgaben from SE-Prozess (88 pages)"
+    source: "Interview: DORA, EZB-Anfragen, ISM, internal — ISM not explained"
+    frequency: half-yearly
+    automatable: human-only
+    owner_role: "SE-Prozess control team"
+    evidence_basis: team-to-confirm
+    status_in_code: not-implemented-unknown

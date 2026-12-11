@@ -1,0 +1,10 @@
+Ziel
+Die Anwendung wird um eine Schnittstelle erweitert.
+Architektur
+Die Architektur nutzt bestehende Dienste und beschreibt Datenfluesse, Schnittstellen und Fehlerfaelle ausfuehrlich genug fuer die Pruefung.
+Sicherheit
+Sicherheit: Zugriff nur mit Rolle, Protokollierung aller Aenderungen, keine Secrets im Code.
+Test
+Test: Unit-Tests, Integrationstests und ein Abnahmetest mit dem Fachbereich sind geplant.
+Freigabe
+Freigabe durch die verantwortliche Person nach Vier-Augen-Prinzip dokumentiert.

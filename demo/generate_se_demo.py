@@ -109,9 +109,21 @@ DOCUMENT_MODEL = {
 
 HEADERS = [
     "SE-Auftragsnummer", "Anwendung", "Kritikalität", "DORA-Thema",
-    "Bearbeiter", "Verantwortlicher", "Erstelldatum", "Status",
-    "Abschlussdatum", "Dokumente",
+    "Bearbeiter", "Verantwortlicher", "Freigeber", "Erstelldatum",
+    "Status", "Abschlussdatum", "Dokumente", "ICT-Dienstleister",
+    "Register-Eintrag", "Nachweis Sicherheitstest Datum",
+    "Nachweis Backuptest Datum",
 ]
+# Fictional ICT providers per application (third-party register story)
+PROVIDERS = {
+    "Fondsbuchhaltung": "NordCloud Services GmbH",
+    "Depotverwaltung": "NordCloud Services GmbH",
+    "Orderrouting": "AlpenNetz AG",
+    "Zahlungsverkehr": "AlpenNetz AG",
+    "Kundenportal": "WebWerk GmbH",
+    "Stammdaten-Service": "DatenHaus GmbH",
+    "Dokumentenarchiv": "DatenHaus GmbH",
+}
 
 
 @dataclass(frozen=True)
@@ -133,6 +145,11 @@ class SimulatedOrder:
     created: date
     closure: date
     documents: tuple[str, ...]
+    freigeber: str = ""
+    ict_provider: str = ""
+    register_entry: str = ""
+    sicherheitstest: str = ""
+    backuptest: str = ""
 
     @property
     def is_closed(self) -> bool:
@@ -154,11 +171,16 @@ class SimulatedOrder:
             "DORA-Thema": self.dora_theme,
             "Bearbeiter": self.bearbeiter,
             "Verantwortlicher": self.verantwortlicher,
+            "Freigeber": self.freigeber,
             "Erstelldatum": self.created.isoformat(),
             "Status": status,
             "Abschlussdatum": (
                 self.closure.isoformat() if self.is_closed else ""),
             "Dokumente": "; ".join(self.documents),
+            "ICT-Dienstleister": self.ict_provider,
+            "Register-Eintrag": self.register_entry,
+            "Nachweis Sicherheitstest Datum": self.sicherheitstest,
+            "Nachweis Backuptest Datum": self.backuptest,
         }
 
 
@@ -221,18 +243,50 @@ def simulate_population(seed: int = SEED) -> list[SimulatedOrder]:
                 # been uploaded by the snapshot date.
                 if closure <= AS_OF or uploaded <= AS_OF:
                     documents.append(document)
+            # Four-eyes: approver is usually the owner, sometimes
+            # another senior; rarely (overloaded, small team) the
+            # Bearbeiter approves own work -> finding emerges.
+            roll = rng.random()
+            if roll < 0.015 + 0.02 * max(0.0, person.load_factor - 1):
+                freigeber = person.name
+            elif roll < 0.85:
+                freigeber = owner
+            else:
+                freigeber = rng.choice(
+                    [a[3] for a in APPLICATIONS if a[3] != owner])
+            provider = PROVIDERS.get(app_name, "")
+            # Register entry is provider-level, not per order:
+            # one fictional provider is missing from the register.
+            register = ""
+            if provider:
+                register = "nein" if provider == "AlpenNetz AG" else "ja"
+            # Evidence dates are application-level (last security /
+            # backup test for the application), same for its orders.
+            _ev = {
+                "Fondsbuchhaltung": ("2026-03-15", "2026-09-01"),
+                "Depotverwaltung": ("2025-08-20", "2026-10-05"),
+                "Orderrouting": ("2026-06-10", "2025-07-01"),
+                "Zahlungsverkehr": ("", "2026-08-18"),
+            }
+            sicherheitstest, backuptest = _ev.get(app_name, ("", ""))
             raw.append((created, sequence, SimulatedOrder(
                 se_id="", application=app_name, criticality=criticality,
                 dora_theme=dora, bearbeiter=person.name,
                 verantwortlicher=owner, created=created,
-                closure=closure, documents=tuple(documents))))
+                closure=closure, documents=tuple(documents),
+                freigeber=freigeber, ict_provider=provider,
+                register_entry=register,
+                sicherheitstest=sicherheitstest, backuptest=backuptest)))
     raw.sort(key=lambda item: (item[0], item[1]))
     return [
         SimulatedOrder(
             se_id=f"SE-2026-{index:05d}", application=o.application,
             criticality=o.criticality, dora_theme=o.dora_theme,
             bearbeiter=o.bearbeiter, verantwortlicher=o.verantwortlicher,
-            created=o.created, closure=o.closure, documents=o.documents)
+            created=o.created, closure=o.closure, documents=o.documents,
+            freigeber=o.freigeber, ict_provider=o.ict_provider,
+            register_entry=o.register_entry,
+            sicherheitstest=o.sicherheitstest, backuptest=o.backuptest)
         for index, (_c, _s, o) in enumerate(raw, start=1)
     ]
 
@@ -258,7 +312,9 @@ def _add_months(day: date, months: int) -> date:
 def expected_findings(rows: list[dict[str, str]]) -> dict[str, int]:
     """Independent count from rows (does not import the tool)."""
     closed = {"abgeschlossen", "erledigt", "geschlossen", "closed"}
-    age = docs = flagged = 0
+    age = docs = flagged = four = evidence = third = 0
+    seen_ev: set = set()
+    seen_third: set = set()
     for row in rows:
         created = date.fromisoformat(row["Erstelldatum"])
         present = {d.strip() for d in row["Dokumente"].split(";")
@@ -268,11 +324,38 @@ def expected_findings(rows: list[dict[str, str]]) -> dict[str, int]:
         is_docs = (any(d not in present for d in REQUIRED)
                    and (row["Status"].strip().lower() in closed
                         or AS_OF > _add_months(created, 3)))
+        is_four = bool(row.get("Freigeber")) and \
+            row["Freigeber"] == row["Bearbeiter"]
+        is_evidence = 0
+        if row.get("Kritikalität") == "kritisch":
+            for col in ("Nachweis Sicherheitstest Datum",
+                        "Nachweis Backuptest Datum"):
+                key = (row["Anwendung"], col)
+                if key in seen_ev:
+                    continue
+                seen_ev.add(key)
+                val = row.get(col, "")
+                if not val or AS_OF > _add_months(
+                        date.fromisoformat(val), 12):
+                    is_evidence += 1
+        tkey = (row["Anwendung"], row.get("ICT-Dienstleister", ""))
+        is_third = bool(row.get("ICT-Dienstleister")) and \
+            tkey not in seen_third and \
+            row.get("Register-Eintrag", "").lower() != "ja"
+        seen_third.add(tkey)
         age += is_age
         docs += is_docs
-        flagged += bool(is_age or is_docs)
+        four += is_four
+        evidence += is_evidence
+        third += is_third
+        flagged += bool(is_age or is_docs or is_four
+                        or is_evidence or is_third)
+    total = age + docs + four + evidence + third
     return {"rows": len(rows), "age_findings": age,
-            "document_findings": docs, "total_findings": age + docs,
+            "document_findings": docs, "four_eyes_findings": four,
+            "evidence_findings": evidence,
+            "third_party_findings": third,
+            "total_findings": total,
             "flagged_orders": flagged}
 
 
@@ -334,6 +417,14 @@ EDGE_CASE_ROWS = [
      "Abschlussdatum": "2026-03-02",
      "Dokumente": "Architektur; Sicherheit"},
 ]
+
+for _edge in EDGE_CASE_ROWS:
+    _edge.update({
+        "Freigeber": _edge["Verantwortlicher"],
+        "ICT-Dienstleister": "", "Register-Eintrag": "",
+        "Nachweis Sicherheitstest Datum": "2026-06-01",
+        "Nachweis Backuptest Datum": "2026-06-01",
+    })
 
 # Fictional German document excerpts for flag-only triage.
 QUALITATIVE_ROWS = [

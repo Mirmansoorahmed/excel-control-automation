@@ -68,7 +68,7 @@ The generator simulates a full year first (9,820 orders created
 2025-12-01..2026-12-11, ~800/month with Christmas/summer dips and
 quarter-end spikes), then cuts the export slice a quarterly
 quantitative wave would see: **every order still open on
-2026-12-11 plus orders closed in the last 30 days = 2,347 rows**.
+2026-12-11 plus orders closed in the last 30 days = 2,356 rows**.
 Findings emerge from the model and `se-rules.yaml`; they are not
 planted in blocks.
 
@@ -86,7 +86,7 @@ Validation summary printed by the generator (seed 20261211):
 
 | Measure | Value |
 | --- | ---: |
-| Export rows | 2,347 |
+| Export rows | 2,356 |
 | Age findings (>3 months, open) | 226 |
 | Document findings (missing + due) | 134 |
 | Total findings | 360 |

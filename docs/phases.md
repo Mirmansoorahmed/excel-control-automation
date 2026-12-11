@@ -66,7 +66,7 @@ closure-time tail, document upload lag.
 parameters in `docs/demo-data.md`), `se-rules.yaml`.
 
 **Outputs.** Demo export slice (open backlog + closures of the last
-30 days, 2,347 rows from a simulated 9,820-order year), findings
+30 days, 2,356 rows from a simulated 9,820-order year), findings
 Excel/JSON, edge-case file with exact boundary decoys, distribution
 summary printed by the generator.
 
@@ -274,3 +274,22 @@ adapter code beyond the interface until documentation exists.
    otherwise the export format would be built twice.
 3. Phase 5 pilot needs a named control owner; Phase 6 needs
    interface documentation. Neither is started on guesses.
+
+## Phase 3b — Workflow sync (TIM primary, Jira alternative)
+
+Entry: findings file + column mapping agreed with team.
+Exit: one task per Auffälligkeit created idempotently in TIM Flow
+(interview-evidenced) — or Jira if team chooses it instead —
+14-day reminders fire, status returns into re-check verify,
+re-running creates no duplicates. Tests: dedup by stable finding
+ID, reminder timing, two-key closure (workflow status + fresh
+export). Human approves reminder text; no auto-close.
+
+## Phase 7 — AI triage pilot (internal model only)
+
+Entry: labelled synthetic evaluation set, internal/approved model
+(e.g. DekaGPT-class), data-protection sign-off, prompt-injection
+tests. Exit: flagging precision/recall reported, human reviewers
+confirm flags help, deterministic fallback tested with AI off.
+No auto-pass/auto-close at any exit criterion. Design and mock
+provider: `docs/ai-and-workflow.md`, `src/excel_controls/ai_triage.py`.
