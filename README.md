@@ -49,6 +49,8 @@ and can be extended with a new rule without touching code.
 
 ## Architecture
 
+![Architecture](docs/architecture.png)
+
 ```mermaid
 flowchart LR
     WB["workbook.xlsx<br/>(read-only)"] --> R["WorkbookView<br/>formulas + cached values"]
