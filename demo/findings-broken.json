@@ -1,0 +1,72 @@
+{
+  "tool": "excel_controls",
+  "generated_at_utc": "2026-12-10T06:31:56.105435+00:00",
+  "workbook": "broken.xlsx",
+  "rules_file": "rules.yaml",
+  "rule_count": 5,
+  "finding_count": 5,
+  "counts_by_severity": {
+    "critical": 1,
+    "high": 3,
+    "medium": 1,
+    "low": 0
+  },
+  "result": "FAIL",
+  "findings": [
+    {
+      "rule_id": "no-formula-errors",
+      "rule_type": "no_error",
+      "severity": "critical",
+      "sheet": "Monatsabschluss",
+      "cell": "D6",
+      "message": "Cell D6 contains the Excel error '#DIV/0!'.",
+      "message_de": "Die Zelle D6 enthält den Excel-Fehler '#DIV/0!'.",
+      "expected": "a valid value",
+      "actual": "#DIV/0!"
+    },
+    {
+      "rule_id": "amount-in-range",
+      "rule_type": "range_bound",
+      "severity": "high",
+      "sheet": "Monatsabschluss",
+      "cell": "B8",
+      "message": "Value -250 in B8 is outside the allowed range [0, 50000].",
+      "message_de": "Der Wert -250 in B8 liegt außerhalb des zulässigen Bereichs [0, 50000].",
+      "expected": "[0, 50000]",
+      "actual": -250
+    },
+    {
+      "rule_id": "approval-present",
+      "rule_type": "approval_present",
+      "severity": "high",
+      "sheet": "Monatsabschluss",
+      "cell": "E5",
+      "message": "Approval (Freigabe) missing in E5 — four-eyes principle not documented.",
+      "message_de": "Freigabe fehlt in E5 — Vier-Augen-Prinzip nicht dokumentiert.",
+      "expected": "a name (approver)",
+      "actual": null
+    },
+    {
+      "rule_id": "total-ties",
+      "rule_type": "totals_tie",
+      "severity": "high",
+      "sheet": "Monatsabschluss",
+      "cell": "B10",
+      "message": "Total 6450 does not equal the sum of B4:B9 (7150); difference -700.",
+      "message_de": "Die Summe 6450 stimmt nicht mit der Summe von B4:B9 überein (7150); Differenz -700.",
+      "expected": 7150,
+      "actual": 6450
+    },
+    {
+      "rule_id": "share-is-formula",
+      "rule_type": "no_hardcode",
+      "severity": "medium",
+      "sheet": "Monatsabschluss",
+      "cell": "G8",
+      "message": "Cell G8 holds a pasted value (0.12) where a formula is expected — the check can silently become stale.",
+      "message_de": "Die Zelle G8 enthält einen eingetippten Wert (0.12), wo eine Formel erwartet wird — die Prüfung kann unbemerkt veralten.",
+      "expected": "a formula",
+      "actual": 0.12
+    }
+  ]
+}
