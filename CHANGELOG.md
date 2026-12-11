@@ -1,5 +1,24 @@
 # Changelog
 
+## Senior review + document opening — 2026-12-11
+
+- Independent senior review (`docs/senior-review.md`): verdict,
+  Critical/High findings fixed with regression tests.
+- Real document checker (`documents.py`): opens .pdf/.docx/.xlsx/
+  .txt/.md, flag-only triage, scanned/encrypted/corrupt/oversized
+  flagged for human review, never auto-pass. CLI
+  `--qualitative-files` / `--qualitative-dir`; synthetic demo
+  documents via `demo/generate_demo_documents.py` (5 of 10 flagged).
+- Data-quality findings for unknown status / missing or future
+  creation date; cancelled = terminal; verified findings are
+  re-checked; deterministic CSV delimiter detection; cp1252
+  fallback; document file-name matching; formula-cycle guard;
+  size/zip-bomb guards.
+- `docs/se-prozess-and-octane.md`: interview evidence vs public
+  Octane facts vs assumptions to confirm.
+- 79 tests total.
+
+
 All notable changes to this project are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/);
 versioning follows [Semantic Versioning](https://semver.org/).

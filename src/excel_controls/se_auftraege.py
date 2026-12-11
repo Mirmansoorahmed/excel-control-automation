@@ -33,9 +33,11 @@ never run. No network, no credentials.
 from __future__ import annotations
 
 import csv
+import io
 import json
 import re
 import unicodedata
+import zipfile
 from collections import Counter
 from dataclasses import asdict, dataclass, field, replace
 from datetime import date, datetime
@@ -55,8 +57,15 @@ CLOSED_STATUSES = {
 }
 OPEN_STATUSES = {
     "offen", "open", "in bearbeitung", "in progress", "neu", "new",
-    "wartend", "waiting",
+    "wartend", "waiting", "in pruefung", "in prüfung", "review",
 }
+CANCELLED_STATUSES = {
+    "storniert", "abgebrochen", "cancelled", "canceled", "verworfen",
+    "rejected", "abgelehnt",
+}
+MAX_EXPORT_BYTES = 50 * 1024 * 1024
+MAX_ZIP_ENTRIES = 2000
+MAX_ZIP_UNCOMPRESSED = 200 * 1024 * 1024
 _TRUE_VALUES = {"ja", "yes", "x", "1", "true", "vorhanden", "y", "ok"}
 
 # Canonical field -> accepted header spellings (German + English).
@@ -114,6 +123,25 @@ DEFAULT_PLACEHOLDERS = ["tbd", "todo", "lorem ipsum", "xxx", "platzhalter"]
 
 class SEError(ValueError):
     """Raised for malformed exports, rule files or previous findings."""
+
+
+def _csv_dialect(text: str) -> csv.Dialect:
+    """Deterministic delimiter choice from the header line.
+
+    csv.Sniffer is fragile on German exports whose document-list
+    column contains semicolons inside quotes; counting delimiters
+    in the header line is predictable and testable.
+    """
+    first = text.splitlines()[0] if text.splitlines() else ""
+    counts = {d: first.count(d) for d in (";", ",", "\t")}
+    delimiter = max(counts, key=lambda d: counts[d])
+    if counts[delimiter] == 0:
+        delimiter = ";"
+
+    class _Dialect(csv.excel):
+        pass
+    _Dialect.delimiter = delimiter
+    return _Dialect()
 
 
 def _normalize(text: Any) -> str:
@@ -180,6 +208,17 @@ class SEConfig:
                 )
         if not self.required_documents:
             raise SEError("required_documents must not be empty")
+        for name in ("required_documents", "required_sections"):
+            values = getattr(self, name)
+            if not values or not all(
+                    isinstance(v, str) and v.strip() for v in values):
+                raise SEError(f"{name} must be non-empty strings")
+            if len({_normalize(v) for v in values}) != len(values):
+                raise SEError(f"{name} contains duplicates")
+        if not str(self.control).strip():
+            raise SEError("control must not be empty")
+        if not str(self.approval_section).strip():
+            raise SEError("approval_section must not be empty")
 
 
 def load_se_config(path: str | Path | None) -> SEConfig:
@@ -293,20 +332,38 @@ class SEAuftrag:
     control_date: str = ""
 
     @property
+    def status_kind(self) -> str:
+        """closed | open | cancelled | unknown (never guessed)."""
+        value = self.status.strip().lower()
+        if value in CLOSED_STATUSES:
+            return "closed"
+        if value in CANCELLED_STATUSES:
+            return "cancelled"
+        if value in OPEN_STATUSES:
+            return "open"
+        return "unknown"
+
+    @property
     def is_closed(self) -> bool:
-        # Only a known closed status counts as closed. An unknown or
-        # empty status is treated as not closed (conservative: the
-        # quantitative check then still looks at it) — documented in
-        # README/docs, never silently assumed done.
-        return self.status.strip().lower() in CLOSED_STATUSES
+        return self.status_kind == "closed"
+
+    @property
+    def is_cancelled(self) -> bool:
+        return self.status_kind == "cancelled"
+
+    def _has_document(self, required_doc: str) -> bool:
+        # Real exports carry file names like
+        # "Architektur_SE-123_v2.pdf", not the bare type name.
+        # Match when the required type appears inside the uploaded
+        # name (normalised), e.g. sicherheit in sicherheitskonzept.
+        needle = _normalize(required_doc)
+        return any(needle in _normalize(d) for d in self.documents)
 
     def present_documents(self, required: tuple[str, ...]) -> list[str]:
-        present_norm = {_normalize(d) for d in self.documents}
-        return [d for d in required if _normalize(d) in present_norm]
+        return [d for d in required if self._has_document(d)]
 
     def missing_documents(self, required: tuple[str, ...]) -> list[str]:
-        present_norm = {_normalize(d) for d in self.documents}
-        return [d for d in required if _normalize(d) not in present_norm]
+        return [d for d in required if not self._has_document(d)]
 
 
 @dataclass(frozen=True)
@@ -381,7 +438,11 @@ def _rows_to_orders(
             continue
         for field_name, aliases in _HEADER_ALIASES.items():
             if norm in {_normalize(a) for a in aliases}:
-                field_by_col.setdefault(index, field_name)
+                if field_name in field_by_col.values():
+                    raise SEError(
+                        f"{source}: duplicate column for {field_name!r} "
+                        f"(header {header!r}); refusing to guess")
+                field_by_col[index] = field_name
                 break
         else:
             # Per-document column: "Architektur", "Dok Architektur",
@@ -448,20 +509,37 @@ def load_export(
     path = Path(path)
     if not path.is_file():
         raise SEError(f"Export file not found: {path}")
+    if path.stat().st_size > MAX_EXPORT_BYTES:
+        raise SEError(f"{path}: export too large "
+                      f"({path.stat().st_size} bytes, limit "
+                      f"{MAX_EXPORT_BYTES})")
     suffix = path.suffix.lower()
     if suffix == ".csv":
-        text = path.read_text(encoding="utf-8-sig")
-        sample = text[:4096]
+        raw_bytes = path.read_bytes()
         try:
-            dialect = csv.Sniffer().sniff(sample, delimiters=";,\t")
-        except csv.Error:
-            dialect = csv.excel
-        reader = csv.reader(text.splitlines(), dialect)
+            text = raw_bytes.decode("utf-8-sig")
+        except UnicodeDecodeError:
+            # German Excel exports are often cp1252; umlauts in
+            # Bearbeiter names must not crash the control.
+            text = raw_bytes.decode("cp1252")
+        dialect = _csv_dialect(text)
+        # StringIO, not splitlines: quoted fields may contain
+        # newlines and must survive parsing.
+        reader = csv.reader(io.StringIO(text), dialect)
         rows = [row for row in reader if any(c.strip() for c in row)]
         if not rows:
             raise SEError(f"{path}: empty CSV export")
         return _rows_to_orders(rows[0], rows[1:], config, str(path))
     if suffix in {".xlsx", ".xlsm"}:
+        try:
+            with zipfile.ZipFile(path) as archive:
+                infos = archive.infolist()
+                if len(infos) > MAX_ZIP_ENTRIES or sum(
+                        i.file_size for i in infos) > MAX_ZIP_UNCOMPRESSED:
+                    raise SEError(f"{path}: Excel zip too large "
+                                  "(possible zip bomb)")
+        except zipfile.BadZipFile as exc:
+            raise SEError(f"{path}: corrupt Excel file") from exc
         workbook = load_workbook(path, read_only=True, data_only=True)
         try:
             sheet = workbook[workbook.sheetnames[0]]
@@ -533,6 +611,27 @@ def run_se_checks(
     seen_ids: Counter[str] = Counter()
     for order in orders:
         base = _finding_base(order, config, as_of, first_seen)
+        problems = []
+        if order.status_kind == "unknown":
+            problems.append(
+                f"unknown/empty status {order.status!r}; cannot tell "
+                "open from closed, team must confirm status names")
+        if order.created is None:
+            problems.append("missing creation date; age and document "
+                            "due date cannot be checked")
+        elif order.created > as_of:
+            problems.append(
+                f"creation date {order.created.isoformat()} is after "
+                f"control date {as_of.isoformat()}")
+        if problems:
+            findings.append(Auffaelligkeit(
+                id=f"AFF-{order.se_id}-DATA", type="data-quality",
+                expected="known status and plausible creation date",
+                actual="; ".join(problems),
+                severity="medium", **base))
+            continue
+        if order.is_cancelled:
+            continue  # terminal; assumption documented, confirm w/ team
 
         def make_id(suffix: str, se_id: str = order.se_id) -> str:
             raw = f"AFF-{se_id}-{suffix}"
@@ -562,6 +661,7 @@ def run_se_checks(
                 actual="missing: " + ", ".join(missing),
                 severity=config.severity_documents, **base,
             ))
+    findings.sort(key=lambda f: f.id)
     return findings
 
 
@@ -572,7 +672,8 @@ def completeness_matrix(
     config = config or SEConfig()
     rows: list[dict[str, str]] = []
     for order in orders:
-        present = {_normalize(d) for d in order.documents}
+        present = {_normalize(d)
+                   for d in order.present_documents(config.required_documents)}
         row = {
             "se_auftrag": order.se_id,
             "application": order.application,
@@ -651,12 +752,16 @@ def triage_findings(
     config = config or SEConfig()
     as_of = as_of or date.today()
     findings: list[Auffaelligkeit] = []
+    seen_ids: Counter[str] = Counter()
     for extract in extracts:
         result = triage_document(extract, config)
         if not result.flags:
             continue
+        raw_id = f"AFF-{extract.se_id}-QUAL-{_normalize(extract.document)}"
+        seen_ids[raw_id] += 1
         findings.append(Auffaelligkeit(
-            id=f"AFF-{extract.se_id}-QUAL-{_normalize(extract.document)}",
+            id=raw_id if seen_ids[raw_id] == 1
+            else f"{raw_id}-{seen_ids[raw_id]}",
             control="Qualitätsprüfung (Triage, Mensch entscheidet)",
             type="qualitative-triage",
             se_auftrag=extract.se_id,
@@ -685,12 +790,13 @@ def load_document_extracts(path: str | Path) -> list[DocumentExtract]:
     path = Path(path)
     if not path.is_file():
         raise SEError(f"Document extract file not found: {path}")
-    text = path.read_text(encoding="utf-8-sig")
+    raw_bytes = path.read_bytes()
     try:
-        dialect = csv.Sniffer().sniff(text[:4096], delimiters=";,\t")
-    except csv.Error:
-        dialect = csv.excel
-    reader = csv.DictReader(text.splitlines(), dialect=dialect)
+        text = raw_bytes.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        text = raw_bytes.decode("cp1252")
+    dialect = _csv_dialect(text)
+    reader = csv.DictReader(io.StringIO(text), dialect=dialect)
     if not reader.fieldnames:
         raise SEError(f"{path}: empty document extract CSV")
     extracts: list[DocumentExtract] = []
@@ -740,9 +846,9 @@ def verify_findings(
     fresh = {order.se_id: order for order in fresh_orders}
     verified: list[Auffaelligkeit] = []
     for finding in previous:
-        if finding.status == "verified":
-            verified.append(finding)
-            continue
+        # Even previously verified findings are re-checked: an order
+        # can be reopened, and a stale "verified" must not survive.
+
         if finding.type == "qualitative-triage":
             verified.append(replace(
                 finding, status="open",
@@ -759,7 +865,14 @@ def verify_findings(
             ))
             continue
         missing = order.missing_documents(config.required_documents)
-        if order.is_closed and not missing:
+        if order.is_cancelled:
+            verified.append(replace(
+                finding, status="verified",
+                note=(f"Verified on {as_of.isoformat()}: fresh export "
+                      "shows cancelled/storniert (terminal status; "
+                      "assumption to confirm with the team)."),
+            ))
+        elif order.is_closed and not missing:
             verified.append(replace(
                 finding, status="verified",
                 note=(f"Verified on {as_of.isoformat()}: fresh export "
@@ -794,9 +907,23 @@ def load_previous_findings(path: str | Path) -> list[Auffaelligkeit]:
         raise SEError(f"{path}: expected a findings list")
     findings: list[Auffaelligkeit] = []
     known = set(FINDING_COLUMNS)
-    for item in raw:
+    required = {"id", "control", "type", "se_auftrag"}
+    for index, item in enumerate(raw, start=1):
         if not isinstance(item, dict):
             raise SEError(f"{path}: finding entries must be objects")
+        missing_keys = required - set(item)
+        if missing_keys:
+            raise SEError(
+                f"{path}: finding #{index} missing "
+                f"{', '.join(sorted(missing_keys))}")
+        if item.get("type") not in {
+                "quantitative", "qualitative-triage", "data-quality"}:
+            raise SEError(f"{path}: finding #{index} unknown type "
+                          f"{item.get('type')!r}")
+        if item.get("status", "open") not in {
+                "open", "closed", "verified"}:
+            raise SEError(f"{path}: finding #{index} unknown status "
+                          f"{item.get('status')!r}")
         findings.append(Auffaelligkeit(**{
             k: v for k, v in item.items() if k in known
         }))
@@ -876,7 +1003,8 @@ def _excel_safe(value: Any) -> Any:
     Export fields are untrusted text; a Bearbeiter named '=cmd|...'
     must land in the findings workbook as text, never as a formula.
     """
-    if isinstance(value, str) and value[:1] in {"=", "+", "-", "@"}:
+    if isinstance(value, str) and value.lstrip(" \t\r\n")[:1] in {
+            "=", "+", "-", "@", "|"}:
         return "'" + value
     return value
 

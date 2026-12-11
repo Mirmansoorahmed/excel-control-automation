@@ -119,7 +119,7 @@ German/English header mapping — and flags **Auffälligkeiten**:
   previous Auffälligkeit becomes `verified` only if the fresh export
   shows the order closed **and** its documents complete. Otherwise
   it stays open with the reason. Nothing is blind-closed.
-- **Qualitative triage (flag-only):** `--qualitative documents.csv`
+- **Qualitative triage (flag-only):** `--qualitative documents.csv`, `--qualitative-files manifest.csv` (real .pdf/.docx/.xlsx/.txt/.md files) or `--qualitative-dir DIR` (files named `SE-12345__Architektur.pdf`)
   pre-checks document extracts for template signals (empty, missing
   required sections, placeholder text, missing approval section) and
   flags them **"human review required"**. It never auto-passes a
@@ -149,7 +149,13 @@ control-check se-auftraege demo/se-auftraege-export.csv se-rules.yaml \
   --excel demo/auffaelligkeiten.xlsx --json demo/auffaelligkeiten.json
 # -> FAIL — 360 open Auffaelligkeit(en) ... (exit 1)
 
-# Optional flag-only qualitative triage on synthetic extracts
+# Optional flag-only qualitative triage: real demo files first
+python demo/generate_demo_documents.py
+control-check se-auftraege demo/se-auftraege-export.csv se-rules.yaml \
+  --as-of 2026-12-11 --qualitative-dir demo/documents \
+  --json demo/auffaelligkeiten-qualitative-files.json
+# -> 365 open (360 quantitative + 5 document flags of 10 files)
+# Or flag-only triage on synthetic text extracts
 control-check se-auftraege demo/se-auftraege-export.csv se-rules.yaml \
   --as-of 2026-12-11 --qualitative demo/qualitative-documents.csv \
   --json demo/auffaelligkeiten-qualitative.json
@@ -179,7 +185,7 @@ New rule = new entry in `rules.yaml`. See [`docs/controls.md`](docs/controls.md)
 
 ```bash
 .venv/bin/python -m pytest -q
-# 65 passed
+# 79 passed
 ```
 
 Tests cover every rule (pass + fail), CLI exit codes, the read-only
@@ -215,7 +221,7 @@ excel-control-automation/
 ├── rules.yaml            # the 5 demo control rules
 ├── se-rules.yaml         # SE-Auftrag rules (age, required documents)
 ├── demo/                 # demo generators + workbooks/exports + reports
-├── tests/                # pytest: 65 tests
+├── tests/                # pytest: 79 tests
 ├── docs/                 # phases, architecture, testing, decisions, controls, security, demo data
 ├── tools/                # architecture diagram generator (Pillow)
 └── interview-story.md    # German 60–90s interview story + draft CV bullets

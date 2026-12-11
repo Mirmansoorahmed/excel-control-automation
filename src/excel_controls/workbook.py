@@ -14,6 +14,7 @@ the cached value is used instead.
 from __future__ import annotations
 
 import re
+import zipfile
 from collections.abc import Iterator
 from dataclasses import dataclass
 from pathlib import Path
@@ -87,9 +88,17 @@ def parse_range(range_text: str) -> tuple[tuple[int, int], tuple[int, int]]:
     return start, end
 
 
+MAX_RANGE_CELLS = 100_000
+MAX_WORKBOOK_BYTES = 50 * 1024 * 1024
+
+
 def range_addresses(range_text: str) -> list[str]:
     """All addresses in a range, row-major (``"B4:B5"`` -> ``["B4", "B5"]``)."""
     (col0, row0), (col1, row1) = parse_range(range_text)
+    if (col1 - col0 + 1) * (row1 - row0 + 1) > MAX_RANGE_CELLS:
+        raise WorkbookError(
+            f"Range {range_text!r} exceeds {MAX_RANGE_CELLS} cells; "
+            "refusing to materialise it")
     return [
         f"{num_to_col(col)}{row}"
         for row in range(row0, row1 + 1)
@@ -104,6 +113,17 @@ class WorkbookView:
         self.path = Path(path)
         if not self.path.is_file():
             raise WorkbookError(f"Workbook not found: {self.path}")
+        if self.path.stat().st_size > MAX_WORKBOOK_BYTES:
+            raise WorkbookError(f"Workbook too large: {self.path}")
+        try:
+            with zipfile.ZipFile(self.path) as archive:
+                infos = archive.infolist()
+                if len(infos) > 2000 or sum(
+                        i.file_size for i in infos) > 200 * 1024 * 1024:
+                    raise WorkbookError(
+                        "Workbook zip too large (possible zip bomb)")
+        except zipfile.BadZipFile as exc:
+            raise WorkbookError(f"Corrupt workbook {self.path}") from exc
         if self.path.suffix.lower() not in {".xlsx", ".xlsm"}:
             raise WorkbookError(
                 f"Unsupported file type {self.path.suffix!r} — expected .xlsx"
@@ -116,6 +136,8 @@ class WorkbookView:
         except Exception as exc:  # corrupt file, wrong format, ...
             raise WorkbookError(f"Cannot open workbook {self.path}: {exc}") from exc
         self.sheetnames = list(self._formulas.sheetnames)
+        self._cache: dict[tuple[str, str], CellInfo] = {}
+        self._resolving: set[tuple[str, str]] = set()
 
     def close(self) -> None:
         self._formulas.close()
@@ -139,6 +161,22 @@ class WorkbookView:
         """Resolve one cell: literal value, or evaluated formula."""
         address = address.replace("$", "").upper()
         parse_address(address)  # validates
+        key = (sheet, address)
+        if key in self._cache:
+            return self._cache[key]
+        if key in self._resolving:
+            # Formula cycle (A1 =B1, B1 =A1): unknown value, cached
+            # fallback in caller; never recurse forever.
+            return CellInfo(address, None, None, "#VALUE!")
+        self._resolving.add(key)
+        try:
+            result = self._cell_uncached(sheet, address)
+        finally:
+            self._resolving.discard(key)
+        self._cache[key] = result
+        return result
+
+    def _cell_uncached(self, sheet: str, address: str) -> CellInfo:
         ws_f = self._sheet(self._formulas, sheet)
         ws_c = self._sheet(self._cached, sheet)
         raw = ws_f[address].value

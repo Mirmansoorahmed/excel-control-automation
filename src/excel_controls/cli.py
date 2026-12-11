@@ -20,6 +20,11 @@ from datetime import date
 from pathlib import Path
 
 from . import __version__
+from .documents import (
+    document_file_findings,
+    load_document_manifest,
+    scan_document_dir,
+)
 from .engine import run_checks
 from .report import render_markdown, write_reports
 from .rules import RuleError, load_rules
@@ -96,6 +101,15 @@ def build_se_parser() -> argparse.ArgumentParser:
         "--qualitative", default=None, metavar="DOCUMENTS.csv",
         help="Document extracts CSV for flag-only qualitative triage")
     parser.add_argument(
+        "--qualitative-files", default=None, metavar="MANIFEST.csv",
+        help="Manifest CSV mapping real document files "
+             "(.pdf/.docx/.xlsx/.txt/.md) to SE-Auftrag/document; "
+             "files are opened and triage-flagged, never auto-passed")
+    parser.add_argument(
+        "--qualitative-dir", default=None, metavar="DIR",
+        help="Folder with files named SE-12345__Architektur.pdf; "
+             "opened and triage-flagged, never auto-passed")
+    parser.add_argument(
         "--previous", default=None, metavar="FINDINGS.json",
         help="Previous findings JSON: verify against this fresh "
              "export (verified only if closed and documents complete)")
@@ -122,6 +136,14 @@ def _main_se(argv: list[str]) -> int:
                 extracts = load_document_extracts(args.qualitative)
                 findings = findings + triage_findings(
                     extracts, config, as_of)
+            if args.qualitative_files:
+                findings = findings + document_file_findings(
+                    load_document_manifest(args.qualitative_files),
+                    config, as_of)
+            if args.qualitative_dir:
+                findings = findings + document_file_findings(
+                    scan_document_dir(args.qualitative_dir),
+                    config, as_of)
     except SEError as exc:
         print(f"control-check: error: {exc}", file=sys.stderr)
         return 2

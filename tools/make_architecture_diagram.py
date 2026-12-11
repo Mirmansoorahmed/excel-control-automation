@@ -21,7 +21,7 @@ BOXES = [
     (1340, 390, 280, 115, "Reply + reminder (planned)", "2-week, human approves", True),
     (1020, 390, 250, 115, "Re-check verify", "never blind-close", False),
     (380, 390, 250, 115, "Evidence pack (planned)", "hash + rules version", True),
-    (700, 390, 250, 115, "Qualitative triage", "flag only, human decides", False),
+    (700, 390, 250, 115, "Document files + triage", "pdf/docx/xlsx, flag only", False),
     (1080, 55, 250, 70, "se-rules.yaml", "thresholds + documents", False),
     (60, 680, 250, 115, "Workbook .xlsx", "read-only, no macros", False),
     (380, 680, 250, 115, "WorkbookView", "formulas + values", False),

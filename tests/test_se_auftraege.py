@@ -127,10 +127,13 @@ def test_closed_with_missing_documents_is_still_flagged():
     assert [f.id for f in findings] == ["AFF-SE-1-DOCS"]
 
 
-def test_unknown_status_is_treated_as_not_closed():
+def test_unknown_status_is_data_quality_finding_not_age_guess():
+    # Senior review fix: unknown status must not be silently treated
+    # as open (false age finding) nor as closed (false pass).
     weird = order(created=date(2026, 1, 1), status="???")
     findings = run_se_checks([weird], SEConfig(), AS_OF)
-    assert [f.id for f in findings] == ["AFF-SE-1-AGE"]
+    assert [f.id for f in findings] == ["AFF-SE-1-DATA"]
+    assert findings[0].type == "data-quality"
 
 
 def test_csv_ingest_german_headers_and_document_columns(tmp_path):
@@ -400,3 +403,54 @@ def test_excel_output_neutralises_formula_injection(tmp_path):
         min_row=2) for c in row]
     assert any(str(v).startswith("'=cmd") for v in values)
     assert not any(str(v).startswith("=cmd") for v in values)
+
+
+# --- Senior-review regression tests (11 Dec 2026) ---------------------
+
+def test_missing_or_future_created_is_data_quality():
+    missing = order(created=None, status="offen")
+    future = order(se_id="SE-2", created=date(2027, 1, 1), status="offen")
+    findings = run_se_checks([missing, future], SEConfig(), AS_OF)
+    assert [f.type for f in findings] == ["data-quality", "data-quality"]
+
+
+def test_cancelled_order_no_findings_and_verify_terminal():
+    cancelled = order(created=date(2026, 1, 1), status="storniert",
+                      documents=())
+    assert run_se_checks([cancelled], SEConfig(), AS_OF) == []
+
+
+def test_document_filename_matching():
+    named = order(created=date(2026, 1, 1), status="offen", documents=(
+        "Architektur_SE-1_v2.pdf", "Sicherheitskonzept.docx",
+        "Testkonzept_final.pdf", "Freigabeprotokoll.pdf"))
+    findings = run_se_checks([named], SEConfig(), AS_OF)
+    assert [f.id for f in findings] == ["AFF-SE-1-AGE"]  # docs complete
+
+
+def test_verified_finding_reopened_loses_verified():
+    from excel_controls.se_auftraege import Auffaelligkeit, verify_findings
+    previous = [Auffaelligkeit(
+        id="AFF-SE-1-AGE", control="c", type="quantitative",
+        se_auftrag="SE-1", status="verified")]
+    reopened = order(created=date(2026, 1, 1), status="offen")
+    result = verify_findings(previous, [reopened], SEConfig(), AS_OF)
+    assert result[0].status == "open"
+
+
+def test_previous_findings_malformed_raises_seerror(tmp_path):
+    from excel_controls.se_auftraege import load_previous_findings
+    bad = tmp_path / "bad.json"
+    bad.write_text('{"findings": [{"id": "x"}]}', encoding="utf-8")
+    with pytest.raises(SEError):
+        load_previous_findings(bad)
+
+
+def test_csv_quoted_newline_and_cp1252(tmp_path):
+    path = tmp_path / "export.csv"
+    path.write_bytes(
+        ("SE-Auftragsnummer;Bearbeiter;Erstelldatum;Status;Dokumente\n"
+         "SE-9;\"Müller\nHans\";2026-01-01;offen;Architektur\n"
+         ).encode("cp1252"))
+    orders = load_export(path, SEConfig())
+    assert orders[0].bearbeiter.startswith("Müller")

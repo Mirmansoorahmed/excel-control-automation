@@ -167,3 +167,18 @@ def test_completeness_fail(tmp_path):
     assert findings[0].cell == "A5"
     assert findings[0].expected == "a value"
     assert findings[0].actual is None
+
+
+def test_formula_cycle_does_not_hang(tmp_path):
+    from openpyxl import Workbook
+
+    from excel_controls.workbook import WorkbookView
+    path = tmp_path / "cycle.xlsx"
+    workbook = Workbook()
+    sheet = workbook.active
+    sheet.title = "S"
+    sheet["A1"] = "=B1"
+    sheet["B1"] = "=A1"
+    workbook.save(path)
+    with WorkbookView(path) as view:
+        assert view.cell("S", "A1").value == "#VALUE!"
