@@ -1,0 +1,49 @@
+# rules.yaml — control rules for the demo workbook
+# Sheet: "Monatsabschluss" (RheinMain Wertpapierhaus GmbH — FICTIONAL, synthetic data)
+# A new control is a new entry here. No code change needed.
+version: 1
+
+rules:
+  - id: total-ties
+    type: totals_tie
+    severity: high
+    description: "Total (B10) must equal the sum of the amounts (B4:B9)."
+    description_de: "Die Summe (B10) muss der Summe der Beträge (B4:B9) entsprechen."
+    sheet: Monatsabschluss
+    total_cell: B10
+    sum_range: B4:B9
+    tolerance: 0.01
+
+  - id: no-formula-errors
+    type: no_error
+    severity: critical
+    description: "No Excel error values (e.g. #DIV/0!, #REF!) in the unit-price column."
+    description_de: "Keine Excel-Fehlerwerte (z. B. #DIV/0!, #REF!) in der Stückpreis-Spalte."
+    sheet: Monatsabschluss
+    range: D4:D9
+
+  - id: amount-in-range
+    type: range_bound
+    severity: high
+    description: "Amounts must be between 0 and 50,000 EUR (no negative amounts)."
+    description_de: "Beträge müssen zwischen 0 und 50.000 EUR liegen (keine negativen Beträge)."
+    sheet: Monatsabschluss
+    range: B4:B9
+    min: 0
+    max: 50000
+
+  - id: approval-present
+    type: approval_present
+    severity: high
+    description: "Every row needs an approval (Freigabe) — four-eyes principle."
+    description_de: "Jede Zeile braucht eine Freigabe (Vier-Augen-Prinzip)."
+    sheet: Monatsabschluss
+    range: E4:E9
+
+  - id: share-is-formula
+    type: no_hardcode
+    severity: medium
+    description: "Share column cells must be formulas, not pasted values."
+    description_de: "Die Anteil-Spalte muss Formeln enthalten, keine eingetippten Werte."
+    sheet: Monatsabschluss
+    range: G4:G9
