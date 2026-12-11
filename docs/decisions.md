@@ -98,3 +98,33 @@ instead of guessing.
 formulas are not evaluated, only reported. The evaluator is ~200 lines,
 fully tested, and cannot execute arbitrary code — it only does
 arithmetic on numbers.
+
+
+## ADR-7: Quantitative automation, qualitative triage only
+
+**Context.** Two control kinds exist side by side: quantitative
+checks (documents uploaded? order closed in time?) and qualitative
+checks (is the document content right, checked against a template?).
+**Decision.** Automate the quantitative checks fully. For the
+qualitative side, automate only *triage*: flag empty documents,
+missing sections, placeholders and missing approval sections for a
+human reviewer. The triage result is always "human review
+required" — there is no auto-pass path in the code.
+**Why.** A script can count presence; it cannot judge whether a
+security concept is good. Claiming otherwise would be dishonest and,
+in a bank, dangerous. Marking candidates honestly still saves the
+human from opening every document blind.
+**Consequence.** `triage_document()` returns flags + a fixed
+decision string; tests assert a clean extract is still not passed.
+
+## ADR-8: Closure only after re-check against fresh data
+
+**Context.** A Bearbeiter replies "done" — closing the
+Auffälligkeit on trust alone would make the board meaningless.
+**Decision.** `verify_findings()` marks a finding `verified` only
+when a fresh export shows the SE-Auftrag closed **and** its
+required documents complete. Every other case stays `open` with a
+recorded reason. Qualitative findings are never verified by an
+export.
+**Consequence.** The board state is always backed by data, and the
+reason trail shows why something is still open.

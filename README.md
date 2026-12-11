@@ -49,7 +49,7 @@ and can be extended with a new rule without touching code.
 
 ## Architecture
 
-![Architecture](docs/architecture.png)
+![Architecture](docs/architecture.svg)
 
 ```mermaid
 flowchart LR
@@ -62,7 +62,10 @@ flowchart LR
     F --> X["exit code<br/>0 = PASS, 1 = FAIL, 2 = error"]
 ```
 
+Phases: [`docs/phases.md`](docs/phases.md) ·
 Details: [`docs/architecture.md`](docs/architecture.md) ·
+Testing: [`docs/testing.md`](docs/testing.md) ·
+TIM Flow design: [`docs/tim-flow-integration.md`](docs/tim-flow-integration.md) ·
 Decisions: [`docs/decisions.md`](docs/decisions.md) ·
 Control catalog: [`docs/controls.md`](docs/controls.md) ·
 Security: [`docs/security.md`](docs/security.md) ·
@@ -91,6 +94,74 @@ control-check demo/broken.xlsx rules.yaml \
 Example reports: [`demo/findings-clean.md`](demo/findings-clean.md),
 [`demo/findings-broken.md`](demo/findings-broken.md).
 
+## SE-Auftrag quantitative control (new)
+
+The same logic applied to an *export list* instead of a workbook:
+`control-check se-auftraege` ingests a CSV/Excel export of
+SE-Aufträge (software-development orders) — read-only, tolerant
+German/English header mapping — and flags **Auffälligkeiten**:
+
+- **Age (quantitative):** still open after the configured deadline
+  (`age_gt_months: 3` in `se-rules.yaml`). Exactly 3 calendar months
+  old is due that day, not overdue; one day later it is flagged.
+- **Document completeness (quantitative):** required documents
+  (`required_documents` in YAML) missing **and due** — due at
+  closure or after `document_due_months` (default 3, an assumption
+  to confirm with the owning team; `0` flags immediately). Closed
+  orders with missing documents are still flagged — closing must
+  not hide a document gap.
+- **Output:** an Auffälligkeiten Excel workbook (findings with
+  control, type, SE-Auftrag, application, Bearbeiter,
+  Verantwortlicher, age/due date/aging bucket, expected vs. actual,
+  severity, status, first_seen — plus a Summary sheet and a
+  document-completeness matrix) and the same findings as JSON.
+- **Re-check before closing:** with `--previous findings.json`, a
+  previous Auffälligkeit becomes `verified` only if the fresh export
+  shows the order closed **and** its documents complete. Otherwise
+  it stays open with the reason. Nothing is blind-closed.
+- **Qualitative triage (flag-only):** `--qualitative documents.csv`
+  pre-checks document extracts for template signals (empty, missing
+  required sections, placeholder text, missing approval section) and
+  flags them **"human review required"**. It never auto-passes a
+  document and never judges content — a human opens the document
+  and decides. Quantitative checks can be automated; qualitative
+  judgement stays with the human.
+
+Expected export columns (German or English spellings are accepted):
+`SE-Auftragsnummer`/`id`, `Anwendung`/`application`,
+`Bearbeiter`/`assignee`, `Verantwortlicher`/`responsible`,
+`Erstelldatum`/`created` (YYYY-MM-DD or DD.MM.YYYY),
+`Status`/`status`, and documents either as a `Dokumente`/`documents`
+list column (`;`-separated) or one column per required document
+(`ja`/`yes`/`x`/`vorhanden`). Optional: `Kontrolle`/`control`,
+`Kontrolldatum`/`control_date`. Unknown/empty status counts as not
+closed. This tool does **not** connect to Octane or any workflow
+system and claims no real export format — the demo export is
+synthetic (fictional company, invented names/applications).
+
+```bash
+# Synthetic demo: seeded population model (~800/month for a year),
+# export slice = open backlog + recent closures (2,347 rows),
+# findings emerge from the model, not planted blocks
+python demo/generate_se_demo.py
+control-check se-auftraege demo/se-auftraege-export.csv se-rules.yaml \
+  --as-of 2026-12-11 \
+  --excel demo/auffaelligkeiten.xlsx --json demo/auffaelligkeiten.json
+# -> FAIL — 360 open Auffaelligkeit(en) ... (exit 1)
+
+# Optional flag-only qualitative triage on synthetic extracts
+control-check se-auftraege demo/se-auftraege-export.csv se-rules.yaml \
+  --as-of 2026-12-11 --qualitative demo/qualitative-documents.csv \
+  --json demo/auffaelligkeiten-qualitative.json
+
+# Re-check previous findings against a fresh export (never blind-close;
+# here the same demo export stands in for the fresh one, so all stay open)
+control-check se-auftraege demo/se-auftraege-export.csv se-rules.yaml \
+  --as-of 2026-12-11 --previous demo/auffaelligkeiten.json \
+  --excel demo/verified.xlsx --json demo/verified.json
+```
+
+
 ## Rule types
 
 | Rule | Checks |
@@ -108,12 +179,18 @@ New rule = new entry in `rules.yaml`. See [`docs/controls.md`](docs/controls.md)
 
 ```bash
 .venv/bin/python -m pytest -q
-# 38 passed
+# 65 passed
 ```
 
 Tests cover every rule (pass + fail), CLI exit codes, the read-only
 guarantee (SHA-256 of the input before/after), decoys that must not be
-flagged, and malformed YAML.
+flagged, and malformed YAML. SE-Auftrag tests cover the exact
+3-month boundary, missing documents, closed-complete decoys,
+re-check verified vs. not verified, Excel columns/summary,
+qualitative triage flags (never auto-pass), duplicate-ID and
+formula-injection guards, and the seeded demo model (independent
+expected count = tool count, findings rate in a 5-20% sanity band).
+Full plan: [`docs/testing.md`](docs/testing.md).
 
 ## Security note
 
@@ -132,10 +209,14 @@ excel-control-automation/
 │   ├── workbook.py       # read-only .xlsx access, formula resolution
 │   ├── evaluator.py      # minimal, safe formula evaluation (SUM, arithmetic)
 │   ├── engine.py         # one checker per rule type -> findings
-│   └── report.py         # Markdown + JSON reporters
+│   ├── report.py         # Markdown + JSON reporters
+│   └── se_auftraege.py   # SE-Auftrag ingest, quantitative checks,
+│                         # re-check, qualitative triage, Excel output
 ├── rules.yaml            # the 5 demo control rules
-├── demo/                 # generate_demo.py + clean/broken workbooks + reports
-├── tests/                # pytest: 36 tests
-├── docs/                 # architecture, decisions, controls, security, demo data
+├── se-rules.yaml         # SE-Auftrag rules (age, required documents)
+├── demo/                 # demo generators + workbooks/exports + reports
+├── tests/                # pytest: 65 tests
+├── docs/                 # phases, architecture, testing, decisions, controls, security, demo data
+├── tools/                # architecture diagram generator (Pillow)
 └── interview-story.md    # German 60–90s interview story + draft CV bullets
 ```

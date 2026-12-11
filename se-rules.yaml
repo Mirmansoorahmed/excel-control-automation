@@ -1,0 +1,37 @@
+# se-rules.yaml — quantitative SE-Auftrag control rules (demo)
+# Fictional "RheinMain Wertpapierhaus GmbH", synthetic data only.
+# A new threshold or required document is a change here, not in code.
+version: 1
+
+se_auftraege:
+  control: "Quantitätsprüfung SE-Aufträge"
+  # Open longer than this many calendar months = Auffälligkeit.
+  # Exactly this old is due that day, not overdue.
+  age_gt_months: 3
+  # Documents due at closure or after this many months (assumption
+  # to confirm with the control team; 0 = flag immediately).
+  document_due_months: 3
+  required_documents:
+    - Architektur
+    - Sicherheit
+    - Testkonzept
+    - Freigabe
+  severity_age: high
+  severity_documents: high
+  severity_qualitative: medium
+  # Qualitative triage is flag-only: it marks documents for a human
+  # reviewer and never auto-passes content.
+  qualitative:
+    required_sections:
+      - Ziel
+      - Architektur
+      - Sicherheit
+      - Test
+      - Freigabe
+    placeholder_texts:
+      - tbd
+      - todo
+      - lorem ipsum
+      - xxx
+      - platzhalter
+    approval_section: Freigabe

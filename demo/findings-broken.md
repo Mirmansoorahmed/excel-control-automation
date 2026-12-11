@@ -1,6 +1,6 @@
 # Excel Control Check — broken.xlsx
 
-Checked broken.xlsx against 5 control rule(s) from `rules.yaml` on 2026-12-10 06:31 UTC.
+Checked broken.xlsx against 5 control rule(s) from `rules.yaml` on 2026-12-11 14:56 UTC.
 
 ## Summary
 

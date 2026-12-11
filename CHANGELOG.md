@@ -4,6 +4,34 @@ All notable changes to this project are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/);
 versioning follows [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+- `control-check se-auftraege`: quantitative SE-Auftrag control over
+  a CSV/Excel export (read-only, tolerant German/English headers) —
+  age > configured months and missing required documents become
+  Auffälligkeiten with Bearbeiter/Verantwortlicher/age/due date/
+  aging bucket, written as an Excel workbook (findings + summary +
+  document matrix) and JSON. Rules in `se-rules.yaml`.
+- Re-check before closing (`--previous`): a finding is verified
+  only when a fresh export shows the order closed and documents
+  complete; otherwise it stays open with the reason.
+- Qualitative triage (`--qualitative`): flag-only template
+  pre-check (empty, missing sections, placeholder, missing approval
+  section) — always "human review required", never auto-pass.
+- Synthetic SE-Auftrag demo (`demo/generate_se_demo.py`): seeded
+  population model (~800/month for a year, seasonality, workload
+  clustering, document upload lag), export slice 2,347 rows,
+  360 findings emerging from the model; boundary decoys in
+  `demo/edge-cases.csv`.
+- Phases plan (`docs/phases.md`), reworked architecture with
+  diagram (`docs/architecture.md/.png/.svg`), testing plan with
+  measured performance and UAT script (`docs/testing.md`).
+- Document due-date rule (`document_due_months`, default 3):
+  missing documents flag at closure or after the due date.
+- Guards: duplicate SE-Auftrag IDs fail loudly; findings Excel
+  neutralises formula injection. 65 tests total.
+
 ## [0.1.0] — 2026-12-11
 
 ### Added

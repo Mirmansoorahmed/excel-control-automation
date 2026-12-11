@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1680" height="980" viewBox="0 0 1680 980">
+<rect width="100%" height="100%" fill="white"/>
+<text x="60" y="62" font-family="sans-serif" font-size="34" font-weight="bold" fill="#16324f">Excel Control Automation - architecture</text>
+<text x="60" y="156" font-family="sans-serif" font-size="24" font-weight="bold" fill="#35506b">SE-Auftrag control (quantitative + qualitative triage)</text>
+<text x="60" y="666" font-family="sans-serif" font-size="24" font-weight="bold" fill="#35506b">Workbook control</text>
+<line x1="310" y1="227" x2="380" y2="227" stroke="#5b7a99" stroke-width="3"/><circle cx="380" cy="227" r="6" fill="#5b7a99"/>
+<line x1="630" y1="227" x2="700" y2="227" stroke="#5b7a99" stroke-width="3"/><circle cx="700" cy="227" r="6" fill="#5b7a99"/>
+<line x1="950" y1="227" x2="1020" y2="227" stroke="#5b7a99" stroke-width="3"/><circle cx="1020" cy="227" r="6" fill="#5b7a99"/>
+<line x1="1270" y1="227" x2="1340" y2="227" stroke="#5b7a99" stroke-width="3"/><circle cx="1340" cy="227" r="6" fill="#5b7a99"/>
+<line x1="1480" y1="285" x2="1480" y2="390" stroke="#5b7a99" stroke-width="3"/><circle cx="1480" cy="390" r="6" fill="#5b7a99"/>
+<line x1="1340" y1="447" x2="1270" y2="447" stroke="#5b7a99" stroke-width="3"/><circle cx="1270" cy="447" r="6" fill="#5b7a99"/>
+<line x1="825" y1="390" x2="825" y2="285" stroke="#5b7a99" stroke-width="3"/><circle cx="825" cy="285" r="6" fill="#5b7a99"/>
+<line x1="310" y1="737" x2="380" y2="737" stroke="#5b7a99" stroke-width="3"/><circle cx="380" cy="737" r="6" fill="#5b7a99"/>
+<line x1="630" y1="737" x2="700" y2="737" stroke="#5b7a99" stroke-width="3"/><circle cx="700" cy="737" r="6" fill="#5b7a99"/>
+<line x1="950" y1="737" x2="1020" y2="737" stroke="#5b7a99" stroke-width="3"/><circle cx="1020" cy="737" r="6" fill="#5b7a99"/>
+<polyline points="1205,125 1205,148 825,148 825,170" fill="none" stroke="#5b7a99" stroke-width="3"/>
+<polyline points="1020,470 985,470 985,540 505,540 505,505" fill="none" stroke="#5b7a99" stroke-width="3"/>
+<rect x="60" y="170" width="250" height="115" rx="14" fill="#eaf1f8" stroke="#35506b" stroke-width="3"/>
+<text x="185" y="218" font-family="sans-serif" font-size="23" font-weight="bold" fill="#16324f" text-anchor="middle">Export CSV / Excel</text>
+<text x="185" y="267" font-family="sans-serif" font-size="19" fill="#44566a" text-anchor="middle">SE-Auftraege, read-only</text>
+<rect x="380" y="170" width="250" height="115" rx="14" fill="#eaf1f8" stroke="#35506b" stroke-width="3"/>
+<text x="505" y="218" font-family="sans-serif" font-size="23" font-weight="bold" fill="#16324f" text-anchor="middle">Ingest + normalise</text>
+<text x="505" y="267" font-family="sans-serif" font-size="19" fill="#44566a" text-anchor="middle">headers, dates, status</text>
+<rect x="700" y="170" width="250" height="115" rx="14" fill="#eaf1f8" stroke="#35506b" stroke-width="3"/>
+<text x="825" y="218" font-family="sans-serif" font-size="23" font-weight="bold" fill="#16324f" text-anchor="middle">Quantitative checks</text>
+<text x="825" y="267" font-family="sans-serif" font-size="19" fill="#44566a" text-anchor="middle">age + documents due</text>
+<rect x="1020" y="170" width="250" height="115" rx="14" fill="#eaf1f8" stroke="#35506b" stroke-width="3"/>
+<text x="1145" y="218" font-family="sans-serif" font-size="23" font-weight="bold" fill="#16324f" text-anchor="middle">Findings</text>
+<text x="1145" y="267" font-family="sans-serif" font-size="19" fill="#44566a" text-anchor="middle">Excel + JSON</text>
+<rect x="1340" y="170" width="280" height="115" rx="14" fill="#fff7e6" stroke="#b7791f" stroke-width="3" stroke-dasharray="10 8"/>
+<text x="1480" y="218" font-family="sans-serif" font-size="23" font-weight="bold" fill="#16324f" text-anchor="middle">TIM Flow (planned)</text>
+<text x="1480" y="267" font-family="sans-serif" font-size="19" fill="#44566a" text-anchor="middle">workflow tasks, planned</text>
+<rect x="1340" y="390" width="280" height="115" rx="14" fill="#fff7e6" stroke="#b7791f" stroke-width="3" stroke-dasharray="10 8"/>
+<text x="1480" y="438" font-family="sans-serif" font-size="23" font-weight="bold" fill="#16324f" text-anchor="middle">Reply + reminder (planned)</text>
+<text x="1480" y="487" font-family="sans-serif" font-size="19" fill="#44566a" text-anchor="middle">2-week, human approves</text>
+<rect x="1020" y="390" width="250" height="115" rx="14" fill="#eaf1f8" stroke="#35506b" stroke-width="3"/>
+<text x="1145" y="438" font-family="sans-serif" font-size="23" font-weight="bold" fill="#16324f" text-anchor="middle">Re-check verify</text>
+<text x="1145" y="487" font-family="sans-serif" font-size="19" fill="#44566a" text-anchor="middle">never blind-close</text>
+<rect x="380" y="390" width="250" height="115" rx="14" fill="#fff7e6" stroke="#b7791f" stroke-width="3" stroke-dasharray="10 8"/>
+<text x="505" y="438" font-family="sans-serif" font-size="23" font-weight="bold" fill="#16324f" text-anchor="middle">Evidence pack (planned)</text>
+<text x="505" y="487" font-family="sans-serif" font-size="19" fill="#44566a" text-anchor="middle">hash + rules version</text>
+<rect x="700" y="390" width="250" height="115" rx="14" fill="#eaf1f8" stroke="#35506b" stroke-width="3"/>
+<text x="825" y="438" font-family="sans-serif" font-size="23" font-weight="bold" fill="#16324f" text-anchor="middle">Qualitative triage</text>
+<text x="825" y="487" font-family="sans-serif" font-size="19" fill="#44566a" text-anchor="middle">flag only, human decides</text>
+<rect x="1080" y="55" width="250" height="70" rx="14" fill="#eaf1f8" stroke="#35506b" stroke-width="3"/>
+<text x="1205" y="103" font-family="sans-serif" font-size="23" font-weight="bold" fill="#16324f" text-anchor="middle">se-rules.yaml</text>
+<text x="1205" y="107" font-family="sans-serif" font-size="19" fill="#44566a" text-anchor="middle">thresholds + documents</text>
+<rect x="60" y="680" width="250" height="115" rx="14" fill="#eaf1f8" stroke="#35506b" stroke-width="3"/>
+<text x="185" y="728" font-family="sans-serif" font-size="23" font-weight="bold" fill="#16324f" text-anchor="middle">Workbook .xlsx</text>
+<text x="185" y="777" font-family="sans-serif" font-size="19" fill="#44566a" text-anchor="middle">read-only, no macros</text>
+<rect x="380" y="680" width="250" height="115" rx="14" fill="#eaf1f8" stroke="#35506b" stroke-width="3"/>
+<text x="505" y="728" font-family="sans-serif" font-size="23" font-weight="bold" fill="#16324f" text-anchor="middle">WorkbookView</text>
+<text x="505" y="777" font-family="sans-serif" font-size="19" fill="#44566a" text-anchor="middle">formulas + values</text>
+<rect x="700" y="680" width="250" height="115" rx="14" fill="#eaf1f8" stroke="#35506b" stroke-width="3"/>
+<text x="825" y="728" font-family="sans-serif" font-size="23" font-weight="bold" fill="#16324f" text-anchor="middle">Check engine</text>
+<text x="825" y="777" font-family="sans-serif" font-size="19" fill="#44566a" text-anchor="middle">6 rule types, YAML</text>
+<rect x="1020" y="680" width="250" height="115" rx="14" fill="#eaf1f8" stroke="#35506b" stroke-width="3"/>
+<text x="1145" y="728" font-family="sans-serif" font-size="23" font-weight="bold" fill="#16324f" text-anchor="middle">Report</text>
+<text x="1145" y="777" font-family="sans-serif" font-size="19" fill="#44566a" text-anchor="middle">Markdown + JSON</text>
+<text x="60" y="940" font-family="sans-serif" font-size="19" fill="#44566a">Solid = in code today. Dashed = planned adapter. Core: read-only, offline, no secrets.</text></svg>

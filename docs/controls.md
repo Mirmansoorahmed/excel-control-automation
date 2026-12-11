@@ -102,3 +102,46 @@ Add an entry to `rules.yaml`:
 
 No code change needed. If you need a new rule *type*, see
 `docs/architecture.md` ("What happens when a new rule is added?").
+
+
+## SE-Auftrag controls — quantitative + qualitative triage
+
+Configured in `se-rules.yaml`, implemented in
+`src/excel_controls/se_auftraege.py`, run with
+`control-check se-auftraege export.csv se-rules.yaml`.
+Synthetic demo data only; no real control list, no Octane connection.
+
+### se-age — "Offen nach drei Monaten?" (quantitative, severity: high)
+
+**Checks:** an SE-Auftrag that is not closed and whose due date
+(created + `age_gt_months` calendar months, default 3) is before the
+control date. Exactly 3 months old is due that day — not flagged.
+**Why:** every order has a fixed window to finish; past it, someone
+must follow up with the Bearbeiter. Age, due date and aging bucket
+(0-1 / 1-3 / 3-6 / 6-12 / >12 months) go on the finding.
+**Decoy:** old but closed + complete — not flagged.
+
+### se-documents — "Alle Dokumente hochgeladen?" (quantitative, high)
+
+**Checks:** every document in `required_documents` is present
+(list column or per-document column). Missing documents are listed
+in the finding and in the Dokumentenmatrix sheet.
+**Decision:** closed orders with missing documents are still
+flagged. Closing must not hide a document gap, and the re-check
+below requires closed *and* complete.
+
+### se-recheck — "Nicht blind abschließen" (closure check)
+
+**Checks:** previous Auffälligkeiten against a fresh export.
+`verified` only when the fresh export shows the order closed and
+its documents complete; otherwise the finding stays `open` with the
+reason (not in export / still open / documents still missing).
+
+### qualitative-triage — "Mensch entscheidet" (flag-only, medium)
+
+**Checks:** document extracts for template signals only — empty
+text, missing required sections/headings, placeholder text,
+missing approval section. Result is always "human review
+required", even when no flag fires. **Never** an auto-pass, never a
+content judgement: quantitative presence can be automated,
+qualitative quality is decided by a human who opens the document.
