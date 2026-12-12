@@ -359,7 +359,11 @@ Diagram: [`design-architecture.svg`](design-architecture.svg)
 (PNG copy `design-architecture.png`, generator
 `tools/make_design_diagram.py`). Solid = in code today,
 dashed = planned adapter. Compliance flow only; the legacy
-workbook module is not in the picture (§12).
+workbook module is not in the picture (§12). Separate chart
+of how the tools communicate and how a finding is caught,
+plus new name suggestions pending owner choice (old slug
+"excel-control-automation" sounds like a formula tool):
+[`tools-communication.md`](tools-communication.md).
 
 | Component | Responsibility | Status |
 | --- | --- | --- |

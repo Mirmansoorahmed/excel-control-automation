@@ -55,10 +55,21 @@ not claimed.
 
 ![Scratch design architecture](docs/design-architecture.svg)
 
+**Name pending owner choice.** "Excel Control Automation" is
+the old slug and sounds like a formula tool; this is a
+compliance control. Ten name options with a recommendation
+(SE-Prozess Compliance Control) and a rename plan are in
+[`docs/tools-communication.md`](docs/tools-communication.md),
+which also holds the separate chart of how the tools talk to
+each other and how a finding is caught. Nothing is renamed
+until the owner chooses.
+
 Design from scratch: [`docs/design-from-scratch.md`](docs/design-from-scratch.md) ·
 Phases: [`docs/phases.md`](docs/phases.md) ·
 Details: [`docs/architecture.md`](docs/architecture.md) ·
 Data flow: [`docs/data-flow.md`](docs/data-flow.md) ·
+Tools communication + name suggestions:
+[`docs/tools-communication.md`](docs/tools-communication.md) ·
 Transcript audit: [`docs/transcript-audit.md`](docs/transcript-audit.md) ·
 Testing: [`docs/testing.md`](docs/testing.md) ·
 TIM Flow design: [`docs/tim-flow-integration.md`](docs/tim-flow-integration.md) ·

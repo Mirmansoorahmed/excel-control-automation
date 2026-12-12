@@ -1,5 +1,31 @@
 # Changelog
 
+## Tools-communication chart + name suggestions — 2026-12-12
+
+- Owner correction: "Excel Control Automation" is the wrong
+  name — it sounds like a file/formula tool; this is a
+  compliance control. `docs/tools-communication.md`: ten name
+  options (German/English, meaning, pros/cons, repo slug, CLI),
+  recommendation SE-Prozess Compliance Control
+  (`se-prozess-compliance-control`, CLI `se-control`), fallback
+  Auffälligkeit Loop, rename plan (GitHub redirect, package/CLI
+  rename with alias, link updates incl. thank-you email).
+  Nothing renamed — owner chooses first.
+- Separate chart `docs/tools-communication.svg` (+ PNG,
+  generator `tools/make_tools_communication_diagram.py`):
+  tools as nodes with generic icons, arrows labelled with what
+  passes and in which format (SE-Auftrag list CSV/Excel today,
+  REST planned; Auffälligkeit; 1 TIM task/finding planned;
+  reminder human-approved; reply tracked; fresh-data re-check;
+  document text inside bank; AI flag + evidence, never pass;
+  human decision; evidence pack), how it catches (missing
+  document, age >3 months, four-eyes; empty/template-mismatch
+  flag-only), rules strip on top, no Kiro/workbook box.
+  Rendered and visually verified full-size + crop.
+- README + design-from-scratch link the chart and mark the
+  name pending owner choice. No code/count change: 106 tests,
+  demo 429/434/443.
+
 ## Rules layer, tools, rulebook matching, Octane API — 2026-12-12
 
 - Owner correction: rules must be visible first. Diagram
