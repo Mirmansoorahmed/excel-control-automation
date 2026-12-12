@@ -1,8 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="2020" height="1120" viewBox="0 0 2020 1120">
+<svg xmlns="http://www.w3.org/2000/svg" width="2020" height="990" viewBox="0 0 2020 990">
 <rect width="100%" height="100%" fill="white"/>
 <text x="60" y="62" font-family="sans-serif" font-size="34" font-weight="bold" fill="#16324f">Excel Control Automation - architecture</text>
-<text x="60" y="229" font-family="sans-serif" font-size="24" font-weight="bold" fill="#35506b">SE-Auftrag control (quantitative + qualitative triage)</text>
-<text x="60" y="789" font-family="sans-serif" font-size="24" font-weight="bold" fill="#35506b">Workbook control</text>
+<text x="60" y="229" font-family="sans-serif" font-size="24" font-weight="bold" fill="#35506b">SE-Prozess compliance control (quantitative + qualitative, human decides)</text>
+<text x="60" y="789" font-family="sans-serif" font-size="24" font-weight="bold" fill="#35506b">Secondary module</text>
 <line x1="390" y1="305" x2="460" y2="305" stroke="#5b7a99" stroke-width="3"/><circle cx="460" cy="305" r="6" fill="#5b7a99"/>
 <line x1="790" y1="305" x2="860" y2="305" stroke="#5b7a99" stroke-width="3"/><circle cx="860" cy="305" r="6" fill="#5b7a99"/>
 <line x1="1190" y1="305" x2="1260" y2="305" stroke="#5b7a99" stroke-width="3"/><circle cx="1260" cy="305" r="6" fill="#5b7a99"/>
@@ -10,9 +10,6 @@
 <line x1="1795" y1="370" x2="1795" y2="470" stroke="#5b7a99" stroke-width="3"/><circle cx="1795" cy="470" r="6" fill="#5b7a99"/>
 <line x1="1630" y1="535" x2="1590" y2="535" stroke="#5b7a99" stroke-width="3"/><circle cx="1590" cy="535" r="6" fill="#5b7a99"/>
 <line x1="1025" y1="470" x2="1025" y2="370" stroke="#5b7a99" stroke-width="3"/><circle cx="1025" cy="370" r="6" fill="#5b7a99"/>
-<line x1="390" y1="865" x2="460" y2="865" stroke="#5b7a99" stroke-width="3"/><circle cx="460" cy="865" r="6" fill="#5b7a99"/>
-<line x1="790" y1="865" x2="860" y2="865" stroke="#5b7a99" stroke-width="3"/><circle cx="860" cy="865" r="6" fill="#5b7a99"/>
-<line x1="1190" y1="865" x2="1260" y2="865" stroke="#5b7a99" stroke-width="3"/><circle cx="1260" cy="865" r="6" fill="#5b7a99"/>
 <polyline points="1025,185 1025,240" fill="none" stroke="#5b7a99" stroke-width="3"/>
 <circle cx="1025" cy="240" r="6" fill="#5b7a99"/>
 <polyline points="1260,535 1225,535 1225,660 625,660 625,600" fill="none" stroke="#5b7a99" stroke-width="3"/>
@@ -52,16 +49,7 @@
 <rect x="860" y="80" width="330" height="105" rx="14" fill="#eaf1f8" stroke="#35506b" stroke-width="3"/>
 <text x="1025" y="126" font-family="sans-serif" font-size="22" font-weight="bold" fill="#16324f" text-anchor="middle">se-rules.yaml</text>
 <text x="1025" y="156" font-family="sans-serif" font-size="17" fill="#44566a" text-anchor="middle">thresholds + required documents</text>
-<rect x="60" y="800" width="330" height="130" rx="14" fill="#eaf1f8" stroke="#35506b" stroke-width="3"/>
-<text x="225" y="858" font-family="sans-serif" font-size="22" font-weight="bold" fill="#16324f" text-anchor="middle">Workbook .xlsx</text>
-<text x="225" y="889" font-family="sans-serif" font-size="17" fill="#44566a" text-anchor="middle">read-only, macros never run</text>
-<rect x="460" y="800" width="330" height="130" rx="14" fill="#eaf1f8" stroke="#35506b" stroke-width="3"/>
-<text x="625" y="858" font-family="sans-serif" font-size="22" font-weight="bold" fill="#16324f" text-anchor="middle">WorkbookView</text>
-<text x="625" y="889" font-family="sans-serif" font-size="17" fill="#44566a" text-anchor="middle">formulas + cached values</text>
-<rect x="860" y="800" width="330" height="130" rx="14" fill="#eaf1f8" stroke="#35506b" stroke-width="3"/>
-<text x="1025" y="858" font-family="sans-serif" font-size="22" font-weight="bold" fill="#16324f" text-anchor="middle">Check engine</text>
-<text x="1025" y="889" font-family="sans-serif" font-size="17" fill="#44566a" text-anchor="middle">6 rule types, rules in YAML</text>
-<rect x="1260" y="800" width="330" height="130" rx="14" fill="#eaf1f8" stroke="#35506b" stroke-width="3"/>
-<text x="1425" y="858" font-family="sans-serif" font-size="22" font-weight="bold" fill="#16324f" text-anchor="middle">Report</text>
-<text x="1425" y="889" font-family="sans-serif" font-size="17" fill="#44566a" text-anchor="middle">Markdown + JSON, exit 0/1/2</text>
-<text x="60" y="1088" font-family="sans-serif" font-size="17" fill="#44566a">Solid = in code today.  Dashed = planned adapter.  Core: read-only, offline, no secrets.  Human decides.</text></svg>
+<rect x="60" y="800" width="730" height="110" rx="14" fill="#eaf1f8" stroke="#35506b" stroke-width="3"/>
+<text x="425" y="848" font-family="sans-serif" font-size="22" font-weight="bold" fill="#16324f" text-anchor="middle">Secondary: workbook formula check (legacy)</text>
+<text x="425" y="879" font-family="sans-serif" font-size="17" fill="#44566a" text-anchor="middle">posting Excel/IDV context, rules.yaml, exit 0/1/2</text>
+<text x="60" y="958" font-family="sans-serif" font-size="17" fill="#44566a">Solid = in code today.  Dashed = planned adapter.  Core: read-only, offline, no secrets.  Human decides.</text></svg>

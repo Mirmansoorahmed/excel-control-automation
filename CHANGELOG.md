@@ -1,5 +1,19 @@
 # Changelog
 
+## Transcript audit + framing correction — 2026-12-12
+
+- `docs/transcript-audit.md`: full timestamped audit. She described
+  SE-Prozess compliance control (Fachbereiche build/maintain,
+  ~800 SE-Aufträge/month, DORA/EZB/ISM/internal, quantitative
+  4x/year, qualitative 2x/year, Auffälligkeit loop). She gave no
+  concrete DORA example (incident reporting was Mir's example) and
+  never mentioned formulas/workbook totals.
+- README, architecture diagram/docs, data-flow and interview story
+  now lead with compliance control; workbook formula checker demoted
+  to secondary/legacy module from posting Excel/IDV context.
+- No code/count change: implementation already matched the audit.
+
+
 ## End-to-end data-flow loop — 2026-12-12
 
 - `docs/data-flow.md` + diagram (`docs/data-flow.svg/.png`): full

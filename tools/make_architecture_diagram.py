@@ -12,7 +12,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parent.parent
-W, H = 2020, 1120
+W, H = 2020, 990
 FONT_DIR = "/usr/share/fonts/truetype/dejavu"
 TITLE_F = ImageFont.truetype(f"{FONT_DIR}/DejaVuSans-Bold.ttf", 34)
 LANE_F = ImageFont.truetype(f"{FONT_DIR}/DejaVuSans-Bold.ttf", 24)
@@ -44,24 +44,18 @@ BOXES = [
      "mock provider, flag only", False),
     (COL[2], 80, BOX_W, 105, "se-rules.yaml",
      "thresholds + required documents", False),
-    (COL[0], 800, BOX_W, BOX_H, "Workbook .xlsx",
-     "read-only, macros never run", False),
-    (COL[1], 800, BOX_W, BOX_H, "WorkbookView",
-     "formulas + cached values", False),
-    (COL[2], 800, BOX_W, BOX_H, "Check engine",
-     "6 rule types, rules in YAML", False),
-    (COL[3], 800, BOX_W, BOX_H, "Report",
-     "Markdown + JSON, exit 0/1/2", False),
+    (COL[0], 800, 730, 110, "Secondary: workbook formula check (legacy)",
+     "posting Excel/IDV context, rules.yaml, exit 0/1/2", False),
 ]
-ARROWS = [(0, 1), (1, 2), (2, 3), (3, 4), (4, 5), (5, 6),
-          (8, 2), (10, 11), (11, 12), (12, 13)]
+ARROWS = [(0, 1), (1, 2), (2, 3), (3, 4), (4, 5), (5, 6), (8, 2)]
 ELBOWS = [
     [(COL[2] + BOX_W // 2, 185), (COL[2] + BOX_W // 2, 240)],
     [(COL[3], 535), (COL[3] - 35, 535), (COL[3] - 35, 660),
      (COL[1] + BOX_W // 2, 660), (COL[1] + BOX_W // 2, 600)],
 ]
-LANES = [(60, 205, "SE-Auftrag control (quantitative + qualitative triage)"),
-         (60, 765, "Workbook control")]
+LANES = [(60, 205, "SE-Prozess compliance control "
+          "(quantitative + qualitative, human decides)"),
+         (60, 765, "Secondary module")]
 FOOTER = ("Solid = in code today.  Dashed = planned adapter.  "
           "Core: read-only, offline, no secrets.  Human decides.")
 
@@ -102,7 +96,7 @@ def text_block(box):
 def draw_png(path):
     img = Image.new("RGB", (W, H), "white")
     d = ImageDraw.Draw(img)
-    d.text((60, 28), "Excel Control Automation - architecture",
+    d.text((60, 28), "SE-Prozess Compliance Control - architecture",
            fill="#16324f", font=TITLE_F)
     for x, y, label in LANES:
         d.text((x, y), label, fill="#35506b", font=LANE_F, anchor="la")

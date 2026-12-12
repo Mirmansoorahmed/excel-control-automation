@@ -3,9 +3,12 @@
 Purpose: information Mir can learn and speak about, mapped to
 SE-Prozess-style controls. **Not** a claim that DekaBank does each
 item this way. Interview evidence was only: "Dora, EZB-Anfragen
-und ISM … und interne Vorgaben" (00:33:55), SE-Prozess 88 pages,
-updated twice a year. ISM was not explained — no meaning is
-invented here.
+und ISM … und interne Vorgaben" (00:33:55), SE-Prozess ~88 pages
+(00:13:14), updated twice a year (00:32:42). **She gave no concrete
+DORA example** — the incident-reporting example (00:33:00) was
+Mir's. Every article mapping below is our research, not her
+examples. Full audit: `transcript-audit.md`. ISM was not
+explained — no meaning is invented here.
 
 ## Sources (accessed 2026-12-11)
 

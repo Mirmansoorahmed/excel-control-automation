@@ -1,4 +1,10 @@
-# End-to-end data flow — the finding loop
+# End-to-end data flow — SE-Prozess compliance finding loop
+
+Context: business units build/maintain applications, every change
+is an SE-Auftrag (~800/month in the interview), the control unit
+checks compliance with the SE-Prozess rulebook (DORA/EZB/ISM/
+internal). Formulas/workbook totals are not this flow; see
+`transcript-audit.md`.
 
 User direction 12 Dec 2026: design it so the system itself reads and
 checks. Example: 100 SE-Aufträge. First quantitative — is the data /

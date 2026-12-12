@@ -9,7 +9,11 @@ today. Dashed box = planned adapter, labelled planned.** Every box
 was checked against the code inventory below; there are no vendor
 icons and no boxes for products this project does not use.
 
-This is a fictional lab project with synthetic data. The design
+Main story: SE-Prozess compliance control over business units
+building/maintaining software (~800 SE-Aufträge/month, DORA/EZB/ISM/
+internal rulebook, quantitative + qualitative, Auffälligkeit loop).
+Workbook formula checking is secondary/legacy from posting context;
+see `transcript-audit.md`. This is a fictional lab project with synthetic data. The design
 below shows how the logic would run in a real control team; it does
 not claim production use, real bank data, or access to any real
 workflow system.
@@ -93,7 +97,7 @@ Export CSV/Excel ──► Ingest + normalise ──► Quantitative checks ─�
    file + version, tool version, command, as-of date, counts,
    findings and closure proof — stored read-only for re-performance.
 
-## Flow 2 — Workbook control
+## Flow 2 — Workbook formula control (secondary/legacy, posting context — not the interview ask)
 
 ```
 Workbook .xlsx ──► WorkbookView ──► Check engine ──► Report

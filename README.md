@@ -1,69 +1,51 @@
-# Excel Control Automation — `control-check`
+# SE-Prozess Compliance Control — `control-check`
 
 > **FICTIONAL LAB PROJECT — synthetic data only.**
 > The company in the demo data, "RheinMain Wertpapierhaus GmbH", is invented.
 > There are no real users, no real bank data, and no production use.
-> This is a portfolio project that shows the same *logic* as Excel control
-> work in a financial-services team: check Excel applications against
-> defined control criteria, document the findings, automate the manual
-> check with Python.
 
 ## The story
 
-**Situation / Problem.**
-In many finance teams the daily control work still runs on Excel: someone
-opens a workbook, checks totals by eye, looks for missing approvals,
-hunts for broken formulas — and writes the result down somewhere (or
-nowhere). That is slow, easy to get wrong, and impossible to prove later:
-there is no audit trail that says *which* rule was checked, *when*, and
-with *what* result.
+**Situation / Problem.** Business units build and maintain software.
+Every change needs a software-development order (SE-Auftrag) with
+required documents — architecture, security, test concept, approval —
+uploaded and the order closed on time. At ~800 SE-Aufträge per month
+nobody can check that by hand. A control unit checks compliance with
+the rulebook (in the interview that prompted this project: an
+~88-page SE-Prozess bundling DORA + EZB + ISM + internal Vorgaben;
+see [`docs/transcript-audit.md`](docs/transcript-audit.md) for what
+was actually said, timestamped).
 
-**What this tool does.**
-`control-check` turns that manual check into a repeatable, documented
-run:
+**What this tool does.** `control-check se-auftraege` runs the
+quantitative control over an export list: order still open after
+3 months, required documents missing and due, self-approval,
+stale evidence — each becomes an **Auffälligkeit** with owner,
+due date and severity, written as Excel + JSON. Findings loop
+through reminder/reply tracking and are closed only after a human
+accepts **and** a fresh export verifies the fix — never blind.
+Qualitative checking opens the real documents and only flags
+(empty, missing sections, placeholders) for human judgement;
+it never auto-passes.
 
-```
-control-check workbook.xlsx rules.yaml --out findings.md --json findings.json
-```
+**Secondary module.** The original workbook formula checker
+(`control-check workbook.xlsx rules.yaml`, totals/errors/approvals
+from YAML rules) came from the job-posting Excel/IDV context, not
+from the interview. It stays as a legacy/secondary module below —
+the compliance control above is the main story.
 
-1. It reads the workbook **read-only** — the input file is never changed.
-2. It runs the control rules from `rules.yaml` (totals, error values,
-   value ranges, missing approvals, pasted values where formulas belong).
-3. It writes a findings report (Markdown for humans, JSON for machines)
-   and exits **1** when findings exist, **0** when everything passes —
-   so it can gate a CI pipeline.
-
-**What it proves.** A control check that is defined once (in YAML),
-runs the same way every time, produces a written, reviewable result —
-and can be extended with a new rule without touching code.
-
-**Limitations (honest).**
-- It checks what is *in* the file, not whether the business logic is
-  right. A rule can only catch what someone wrote down as a rule.
-- Formulas are evaluated by a small built-in evaluator (`SUM`, basic
-  arithmetic). Complex Excel functions fall back to the value Excel
-  cached at save time; if there is no cached value, the cell is
-  "unknown" and the check says so instead of guessing.
-- It is a lab project with synthetic data, not a production control
-  system. No certification, no real audit evidence.
+**Limitations (honest).** Lab project, synthetic data, no Octane/TIM
+connection, no real export format claimed, document-due timing and
+template sections are assumptions to confirm with the owning team.
+AI triage is a deterministic mock behind a provider interface.
 
 ## Architecture
 
 ![Architecture](docs/architecture.svg)
 
-```mermaid
-flowchart LR
-    WB["workbook.xlsx<br/>(read-only)"] --> R["WorkbookView<br/>formulas + cached values"]
-    R --> E["Check engine<br/>one checker per rule type"]
-    Y["rules.yaml<br/>control rules"] --> E
-    E --> F["Findings<br/>rule, severity, cell,<br/>expected vs. actual"]
-    F --> MD["findings.md<br/>human report"]
-    F --> JS["findings.json<br/>machine report"]
-    F --> X["exit code<br/>0 = PASS, 1 = FAIL, 2 = error"]
-```
-
 Phases: [`docs/phases.md`](docs/phases.md) ·
 Details: [`docs/architecture.md`](docs/architecture.md) ·
+Data flow: [`docs/data-flow.md`](docs/data-flow.md) ·
+Transcript audit: [`docs/transcript-audit.md`](docs/transcript-audit.md) ·
 Testing: [`docs/testing.md`](docs/testing.md) ·
 TIM Flow design: [`docs/tim-flow-integration.md`](docs/tim-flow-integration.md) ·
 Decisions: [`docs/decisions.md`](docs/decisions.md) ·
@@ -78,25 +60,9 @@ python3 -m venv .venv
 .venv/bin/pip install -e .
 ```
 
-Demo workbooks are in `demo/` (generated by `demo/generate_demo.py`):
+## SE-Auftrag compliance control (main)
 
-```bash
-# Clean workbook — all controls pass
-control-check demo/clean.xlsx rules.yaml
-# -> control-check: PASS — no findings in clean.xlsx   (exit 0)
-
-# Workbook with 5 planted breaks — one finding per rule
-control-check demo/broken.xlsx rules.yaml \
-  --out demo/findings-broken.md --json demo/findings-broken.json
-# -> control-check: FAIL — 5 finding(s) in broken.xlsx  (exit 1)
-```
-
-Example reports: [`demo/findings-clean.md`](demo/findings-clean.md),
-[`demo/findings-broken.md`](demo/findings-broken.md).
-
-## SE-Auftrag quantitative control (new)
-
-The same logic applied to an *export list* instead of a workbook:
+Quantitative + qualitative control over an *export list*:
 `control-check se-auftraege` ingests a CSV/Excel export of
 SE-Aufträge (software-development orders) — read-only, tolerant
 German/English header mapping — and flags **Auffälligkeiten**:
@@ -168,7 +134,18 @@ control-check se-auftraege demo/se-auftraege-export.csv se-rules.yaml \
 ```
 
 
-## Rule types
+## Secondary module — workbook formula control (legacy, posting context)
+
+Demo workbooks are in `demo/` (generated by `demo/generate_demo.py`):
+
+```bash
+control-check demo/clean.xlsx rules.yaml
+# -> PASS, exit 0
+control-check demo/broken.xlsx rules.yaml --out demo/findings-broken.md
+# -> 5 finding(s), exit 1
+```
+
+### Rule types
 
 | Rule | Checks |
 | --- | --- |
