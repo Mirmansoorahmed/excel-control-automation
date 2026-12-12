@@ -116,7 +116,7 @@ FINDING_COLUMNS = [
     "id", "control", "type", "se_auftrag", "application", "bearbeiter",
     "verantwortlicher", "created", "age_days", "due_date",
     "aging_bucket", "expected", "actual", "severity", "status",
-    "first_seen", "control_date", "note",
+    "first_seen", "control_date", "rulebook_version", "note",
 ]
 
 DEFAULT_REQUIRED_DOCUMENTS = [
@@ -200,6 +200,12 @@ class SEConfig:
     required_sections: tuple[str, ...] = tuple(DEFAULT_REQUIRED_SECTIONS)
     placeholder_texts: tuple[str, ...] = tuple(DEFAULT_PLACEHOLDERS)
     approval_section: str = "Freigabe"
+    # Rulebook/template version qualitative checks are matched
+    # against. Recorded on every finding/evidence pack so a later
+    # reviewer knows which SE-Prozess version applied. The exact
+    # internal version must be confirmed with the owning team.
+    rulebook_version: str = (
+        "SE-Prozess template v1 (version to confirm with team)")
     # DORA/ECB-derived controls (docs/dora-ecb-controls.md).
     four_eyes: bool = True
     severity_four_eyes: str = "high"
@@ -243,6 +249,8 @@ class SEConfig:
                               "and positive max_age_months")
         if not str(self.approval_section).strip():
             raise SEError("approval_section must not be empty")
+        if not str(self.rulebook_version).strip():
+            raise SEError("rulebook_version must not be empty")
 
 
 def load_se_config(path: str | Path | None) -> SEConfig:
@@ -282,7 +290,7 @@ def load_se_config(path: str | Path | None) -> SEConfig:
         "control", "age_gt_months", "document_due_months",
         "required_documents", "severity_age",
         "severity_documents", "severity_qualitative", "qualitative",
-        "version", "four_eyes", "severity_four_eyes",
+        "version", "workflow", "four_eyes", "severity_four_eyes",
         "evidence_freshness", "severity_evidence", "third_party",
         "severity_third_party",
     }
@@ -293,6 +301,7 @@ def load_se_config(path: str | Path | None) -> SEConfig:
         )
     unknown_q = set(qualitative) - {
         "required_sections", "placeholder_texts", "approval_section",
+        "rulebook_version",
     }
     if unknown_q:
         raise SEError(
@@ -364,6 +373,10 @@ def load_se_config(path: str | Path | None) -> SEConfig:
         ),
         approval_section=str(
             qualitative.get("approval_section", defaults.approval_section)
+        ),
+        rulebook_version=str(
+            qualitative.get("rulebook_version",
+                            defaults.rulebook_version)
         ),
         four_eyes=bool(raw.get("four_eyes", defaults.four_eyes)),
         severity_four_eyes=raw.get(
@@ -456,6 +469,7 @@ class Auffaelligkeit:
     status: str = "open"  # open | closed | verified
     first_seen: str = ""
     control_date: str = ""
+    rulebook_version: str = ""
     note: str = ""
 
     def to_dict(self) -> dict[str, Any]:
@@ -662,6 +676,7 @@ def _finding_base(
         "first_seen": (first_seen or {}).get(order.se_id,
                                              as_of.isoformat()),
         "control_date": order.control_date or as_of.isoformat(),
+        "rulebook_version": config.rulebook_version,
     }
 
 
@@ -916,6 +931,7 @@ def triage_findings(
             severity=config.severity_qualitative,
             first_seen=as_of.isoformat(),
             control_date=as_of.isoformat(),
+            rulebook_version=config.rulebook_version,
             note="Triage only: automation marks, a human decides. "
                  "No content judgement, no auto-pass.",
         ))
@@ -1113,6 +1129,8 @@ def render_se_json(
         "age_gt_months": config.age_gt_months,
         "document_due_months": config.document_due_months,
         "required_documents": list(config.required_documents),
+        "rulebook_version": config.rulebook_version,
+        "required_sections": list(config.required_sections),
         "finding_count": len(findings),
         "open_count": sum(1 for f in findings if f.status == "open"),
         "summary": summary_counts(findings),
@@ -1167,7 +1185,7 @@ def write_auffaelligkeiten_excel(
         sheet.append([_excel_safe(data[column])
                       for column in FINDING_COLUMNS])
     _style_sheet(sheet, [22, 30, 20, 14, 18, 16, 18, 12, 10, 12, 12,
-                         42, 42, 10, 10, 12, 12, 42])
+                         42, 42, 10, 10, 12, 12, 30, 42])
 
     summary_sheet = workbook.create_sheet("Summary")
     summary_sheet.append(["dimension", "value", "count"])

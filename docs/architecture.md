@@ -34,7 +34,7 @@ Planned, not in code: TIM Flow adapter, Jira adapter (proposal),
 real internal LLM provider, reminder/reply handling,
 evidence pack, scheduler, Octane API adapter.
 Tools inventory: `tools.md`. DORA/ECB mapping: `dora-ecb-controls.md`.
-AI + workflow design: `ai-and-workflow.md`. They are dashed in
+AI + workflow design: `ai-and-workflow.md`. End-to-end data-flow loop + state machine: `data-flow.md`. They are dashed in
 the diagram and designed in `docs/phases.md` (Phases 3–6).
 
 ## Flow 1 — SE-Auftrag control (main)
@@ -190,3 +190,8 @@ validates strictly. New rule *type*: code change in `rules.py` /
 `se_auftraege.py` plus tests, deliberately reviewable. New input
 system: a new ingest adapter producing the same `SEAuftrag` list;
 rules and findings do not change.
+
+Worked quantitative story (export -> checks -> 429 findings ->
+workflow -> reminder -> fix -> re-check -> evidence, with one
+fictional SE-Auftrag example), AI use, and the DekaGPT proposal:
+[`ai-and-workflow.md`](ai-and-workflow.md).

@@ -42,6 +42,13 @@ from .se_auftraege import (
     write_auffaelligkeiten_excel,
 )
 from .workbook import WorkbookError, WorkbookView
+from .workflow import (
+    WorkflowError,
+    evidence_pack,
+    load_workflow_config,
+    render_simulation,
+    simulate_wave,
+)
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -192,10 +199,66 @@ def _main_se(argv: list[str]) -> int:
     return 0
 
 
+def _main_workflow_demo(argv: list[str]) -> int:
+    """Synthetic end-to-end loop simulation (docs/data-flow.md).
+
+    Records drafts/approvals/sent/replies in memory only; sends
+    nothing, connects to nothing.
+    """
+    parser = argparse.ArgumentParser(
+        prog="control-check workflow-demo",
+        description="Simulate the quantitative -> reminder -> "
+                    "reply -> re-check -> qualitative -> human "
+                    "decision loop on synthetic SE-Aufträge.")
+    parser.add_argument("--orders", type=int, default=100)
+    parser.add_argument("--seed", type=int, default=20261212)
+    parser.add_argument("--rules", default=None,
+                        help="se-rules.yaml for loop timers/rulebook")
+    parser.add_argument("--json", default=None, dest="json_out",
+                        help="Write waves + evidence packs JSON")
+    args = parser.parse_args(argv)
+    if args.orders <= 0:
+        print("control-check: error: --orders must be positive",
+              file=sys.stderr)
+        return 2
+    try:
+        config = load_workflow_config(args.rules)
+    except WorkflowError as exc:
+        print(f"control-check: error: {exc}", file=sys.stderr)
+        return 2
+    result = simulate_wave(order_count=args.orders, seed=args.seed,
+                           config=config)
+    print(render_simulation(result))
+    if args.json_out:
+        payload = {
+            "seed": result.seed,
+            "order_count": result.order_count,
+            "rulebook_version": config.rulebook_version,
+            "waves": result.waves,
+            "final_counts": result.final_counts(),
+            "evidence_packs": [evidence_pack(c, config)
+                               for c in result.cases],
+            "note": "Synthetic simulation only. No email sent, "
+                    "no system connected.",
+        }
+        try:
+            Path(args.json_out).write_text(
+                json.dumps(payload, indent=2, ensure_ascii=False)
+                + "\n", encoding="utf-8")
+        except OSError as exc:
+            print(f"control-check: error: cannot write report: {exc}",
+                  file=sys.stderr)
+            return 2
+        print(f"Wrote {args.json_out}")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     argv = list(sys.argv[1:] if argv is None else argv)
     if argv and argv[0] == "se-auftraege":
         return _main_se(argv[1:])
+    if argv and argv[0] == "workflow-demo":
+        return _main_workflow_demo(argv[1:])
     args = build_parser().parse_args(argv)
     try:
         rules = load_rules(args.rules)

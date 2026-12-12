@@ -1,60 +1,67 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1680" height="980" viewBox="0 0 1680 980">
+<svg xmlns="http://www.w3.org/2000/svg" width="2020" height="1120" viewBox="0 0 2020 1120">
 <rect width="100%" height="100%" fill="white"/>
 <text x="60" y="62" font-family="sans-serif" font-size="34" font-weight="bold" fill="#16324f">Excel Control Automation - architecture</text>
-<text x="60" y="156" font-family="sans-serif" font-size="24" font-weight="bold" fill="#35506b">SE-Auftrag control (quantitative + qualitative triage)</text>
-<text x="60" y="666" font-family="sans-serif" font-size="24" font-weight="bold" fill="#35506b">Workbook control</text>
-<line x1="310" y1="227" x2="380" y2="227" stroke="#5b7a99" stroke-width="3"/><circle cx="380" cy="227" r="6" fill="#5b7a99"/>
-<line x1="630" y1="227" x2="700" y2="227" stroke="#5b7a99" stroke-width="3"/><circle cx="700" cy="227" r="6" fill="#5b7a99"/>
-<line x1="950" y1="227" x2="1020" y2="227" stroke="#5b7a99" stroke-width="3"/><circle cx="1020" cy="227" r="6" fill="#5b7a99"/>
-<line x1="1270" y1="227" x2="1340" y2="227" stroke="#5b7a99" stroke-width="3"/><circle cx="1340" cy="227" r="6" fill="#5b7a99"/>
-<line x1="1480" y1="285" x2="1480" y2="390" stroke="#5b7a99" stroke-width="3"/><circle cx="1480" cy="390" r="6" fill="#5b7a99"/>
-<line x1="1340" y1="447" x2="1270" y2="447" stroke="#5b7a99" stroke-width="3"/><circle cx="1270" cy="447" r="6" fill="#5b7a99"/>
-<line x1="825" y1="390" x2="825" y2="285" stroke="#5b7a99" stroke-width="3"/><circle cx="825" cy="285" r="6" fill="#5b7a99"/>
-<line x1="310" y1="737" x2="380" y2="737" stroke="#5b7a99" stroke-width="3"/><circle cx="380" cy="737" r="6" fill="#5b7a99"/>
-<line x1="630" y1="737" x2="700" y2="737" stroke="#5b7a99" stroke-width="3"/><circle cx="700" cy="737" r="6" fill="#5b7a99"/>
-<line x1="950" y1="737" x2="1020" y2="737" stroke="#5b7a99" stroke-width="3"/><circle cx="1020" cy="737" r="6" fill="#5b7a99"/>
-<polyline points="1205,125 1205,148 825,148 825,170" fill="none" stroke="#5b7a99" stroke-width="3"/>
-<polyline points="1020,470 985,470 985,540 505,540 505,505" fill="none" stroke="#5b7a99" stroke-width="3"/>
-<rect x="60" y="170" width="250" height="115" rx="14" fill="#eaf1f8" stroke="#35506b" stroke-width="3"/>
-<text x="185" y="218" font-family="sans-serif" font-size="23" font-weight="bold" fill="#16324f" text-anchor="middle">Octane export CSV/Excel</text>
-<text x="185" y="267" font-family="sans-serif" font-size="19" fill="#44566a" text-anchor="middle">SE-Auftraege, read-only</text>
-<rect x="380" y="170" width="250" height="115" rx="14" fill="#eaf1f8" stroke="#35506b" stroke-width="3"/>
-<text x="505" y="218" font-family="sans-serif" font-size="23" font-weight="bold" fill="#16324f" text-anchor="middle">Ingest + normalise</text>
-<text x="505" y="267" font-family="sans-serif" font-size="19" fill="#44566a" text-anchor="middle">headers, dates, status</text>
-<rect x="700" y="170" width="250" height="115" rx="14" fill="#eaf1f8" stroke="#35506b" stroke-width="3"/>
-<text x="825" y="218" font-family="sans-serif" font-size="23" font-weight="bold" fill="#16324f" text-anchor="middle">Quantitative checks</text>
-<text x="825" y="267" font-family="sans-serif" font-size="19" fill="#44566a" text-anchor="middle">age/docs/4-eyes/evidence</text>
-<rect x="1020" y="170" width="250" height="115" rx="14" fill="#eaf1f8" stroke="#35506b" stroke-width="3"/>
-<text x="1145" y="218" font-family="sans-serif" font-size="23" font-weight="bold" fill="#16324f" text-anchor="middle">Findings</text>
-<text x="1145" y="267" font-family="sans-serif" font-size="19" fill="#44566a" text-anchor="middle">Excel + JSON</text>
-<rect x="1340" y="170" width="280" height="115" rx="14" fill="#fff7e6" stroke="#b7791f" stroke-width="3" stroke-dasharray="10 8"/>
-<text x="1480" y="218" font-family="sans-serif" font-size="23" font-weight="bold" fill="#16324f" text-anchor="middle">TIM Flow / Jira (planned)</text>
-<text x="1480" y="267" font-family="sans-serif" font-size="19" fill="#44566a" text-anchor="middle">workflow tasks, planned</text>
-<rect x="1340" y="390" width="280" height="115" rx="14" fill="#fff7e6" stroke="#b7791f" stroke-width="3" stroke-dasharray="10 8"/>
-<text x="1480" y="438" font-family="sans-serif" font-size="23" font-weight="bold" fill="#16324f" text-anchor="middle">Reply + reminder (planned)</text>
-<text x="1480" y="487" font-family="sans-serif" font-size="19" fill="#44566a" text-anchor="middle">2-week, human approves</text>
-<rect x="1020" y="390" width="250" height="115" rx="14" fill="#eaf1f8" stroke="#35506b" stroke-width="3"/>
-<text x="1145" y="438" font-family="sans-serif" font-size="23" font-weight="bold" fill="#16324f" text-anchor="middle">Re-check verify</text>
-<text x="1145" y="487" font-family="sans-serif" font-size="19" fill="#44566a" text-anchor="middle">never blind-close</text>
-<rect x="380" y="390" width="250" height="115" rx="14" fill="#fff7e6" stroke="#b7791f" stroke-width="3" stroke-dasharray="10 8"/>
-<text x="505" y="438" font-family="sans-serif" font-size="23" font-weight="bold" fill="#16324f" text-anchor="middle">Evidence pack (planned)</text>
-<text x="505" y="487" font-family="sans-serif" font-size="19" fill="#44566a" text-anchor="middle">hash + rules version</text>
-<rect x="700" y="390" width="250" height="115" rx="14" fill="#eaf1f8" stroke="#35506b" stroke-width="3"/>
-<text x="825" y="438" font-family="sans-serif" font-size="23" font-weight="bold" fill="#16324f" text-anchor="middle">Document files + AI triage</text>
-<text x="825" y="487" font-family="sans-serif" font-size="19" fill="#44566a" text-anchor="middle">mock provider, flag only</text>
-<rect x="1080" y="55" width="250" height="70" rx="14" fill="#eaf1f8" stroke="#35506b" stroke-width="3"/>
-<text x="1205" y="103" font-family="sans-serif" font-size="23" font-weight="bold" fill="#16324f" text-anchor="middle">se-rules.yaml</text>
-<text x="1205" y="107" font-family="sans-serif" font-size="19" fill="#44566a" text-anchor="middle">thresholds + documents</text>
-<rect x="60" y="680" width="250" height="115" rx="14" fill="#eaf1f8" stroke="#35506b" stroke-width="3"/>
-<text x="185" y="728" font-family="sans-serif" font-size="23" font-weight="bold" fill="#16324f" text-anchor="middle">Workbook .xlsx</text>
-<text x="185" y="777" font-family="sans-serif" font-size="19" fill="#44566a" text-anchor="middle">read-only, no macros</text>
-<rect x="380" y="680" width="250" height="115" rx="14" fill="#eaf1f8" stroke="#35506b" stroke-width="3"/>
-<text x="505" y="728" font-family="sans-serif" font-size="23" font-weight="bold" fill="#16324f" text-anchor="middle">WorkbookView</text>
-<text x="505" y="777" font-family="sans-serif" font-size="19" fill="#44566a" text-anchor="middle">formulas + values</text>
-<rect x="700" y="680" width="250" height="115" rx="14" fill="#eaf1f8" stroke="#35506b" stroke-width="3"/>
-<text x="825" y="728" font-family="sans-serif" font-size="23" font-weight="bold" fill="#16324f" text-anchor="middle">Check engine</text>
-<text x="825" y="777" font-family="sans-serif" font-size="19" fill="#44566a" text-anchor="middle">6 rule types, YAML</text>
-<rect x="1020" y="680" width="250" height="115" rx="14" fill="#eaf1f8" stroke="#35506b" stroke-width="3"/>
-<text x="1145" y="728" font-family="sans-serif" font-size="23" font-weight="bold" fill="#16324f" text-anchor="middle">Report</text>
-<text x="1145" y="777" font-family="sans-serif" font-size="19" fill="#44566a" text-anchor="middle">Markdown + JSON</text>
-<text x="60" y="940" font-family="sans-serif" font-size="19" fill="#44566a">Solid = in code today. Dashed = planned adapter. Core: read-only, offline, no secrets.</text></svg>
+<text x="60" y="229" font-family="sans-serif" font-size="24" font-weight="bold" fill="#35506b">SE-Auftrag control (quantitative + qualitative triage)</text>
+<text x="60" y="789" font-family="sans-serif" font-size="24" font-weight="bold" fill="#35506b">Workbook control</text>
+<line x1="390" y1="305" x2="460" y2="305" stroke="#5b7a99" stroke-width="3"/><circle cx="460" cy="305" r="6" fill="#5b7a99"/>
+<line x1="790" y1="305" x2="860" y2="305" stroke="#5b7a99" stroke-width="3"/><circle cx="860" cy="305" r="6" fill="#5b7a99"/>
+<line x1="1190" y1="305" x2="1260" y2="305" stroke="#5b7a99" stroke-width="3"/><circle cx="1260" cy="305" r="6" fill="#5b7a99"/>
+<line x1="1590" y1="305" x2="1630" y2="305" stroke="#5b7a99" stroke-width="3"/><circle cx="1630" cy="305" r="6" fill="#5b7a99"/>
+<line x1="1795" y1="370" x2="1795" y2="470" stroke="#5b7a99" stroke-width="3"/><circle cx="1795" cy="470" r="6" fill="#5b7a99"/>
+<line x1="1630" y1="535" x2="1590" y2="535" stroke="#5b7a99" stroke-width="3"/><circle cx="1590" cy="535" r="6" fill="#5b7a99"/>
+<line x1="1025" y1="470" x2="1025" y2="370" stroke="#5b7a99" stroke-width="3"/><circle cx="1025" cy="370" r="6" fill="#5b7a99"/>
+<line x1="390" y1="865" x2="460" y2="865" stroke="#5b7a99" stroke-width="3"/><circle cx="460" cy="865" r="6" fill="#5b7a99"/>
+<line x1="790" y1="865" x2="860" y2="865" stroke="#5b7a99" stroke-width="3"/><circle cx="860" cy="865" r="6" fill="#5b7a99"/>
+<line x1="1190" y1="865" x2="1260" y2="865" stroke="#5b7a99" stroke-width="3"/><circle cx="1260" cy="865" r="6" fill="#5b7a99"/>
+<polyline points="1025,185 1025,240" fill="none" stroke="#5b7a99" stroke-width="3"/>
+<circle cx="1025" cy="240" r="6" fill="#5b7a99"/>
+<polyline points="1260,535 1225,535 1225,660 625,660 625,600" fill="none" stroke="#5b7a99" stroke-width="3"/>
+<circle cx="625" cy="600" r="6" fill="#5b7a99"/>
+<rect x="60" y="240" width="330" height="130" rx="14" fill="#eaf1f8" stroke="#35506b" stroke-width="3"/>
+<text x="225" y="284" font-family="sans-serif" font-size="22" font-weight="bold" fill="#16324f" text-anchor="middle">Octane export</text>
+<text x="225" y="312" font-family="sans-serif" font-size="22" font-weight="bold" fill="#16324f" text-anchor="middle">CSV/Excel</text>
+<text x="225" y="343" font-family="sans-serif" font-size="17" fill="#44566a" text-anchor="middle">SE-Auftraege, read-only</text>
+<rect x="460" y="240" width="330" height="130" rx="14" fill="#eaf1f8" stroke="#35506b" stroke-width="3"/>
+<text x="625" y="298" font-family="sans-serif" font-size="22" font-weight="bold" fill="#16324f" text-anchor="middle">Ingest + normalise</text>
+<text x="625" y="329" font-family="sans-serif" font-size="17" fill="#44566a" text-anchor="middle">headers, dates, status</text>
+<rect x="860" y="240" width="330" height="130" rx="14" fill="#eaf1f8" stroke="#35506b" stroke-width="3"/>
+<text x="1025" y="298" font-family="sans-serif" font-size="22" font-weight="bold" fill="#16324f" text-anchor="middle">Quantitative checks</text>
+<text x="1025" y="329" font-family="sans-serif" font-size="17" fill="#44566a" text-anchor="middle">age / docs / 4-eyes / evidence</text>
+<rect x="1260" y="240" width="330" height="130" rx="14" fill="#eaf1f8" stroke="#35506b" stroke-width="3"/>
+<text x="1425" y="298" font-family="sans-serif" font-size="22" font-weight="bold" fill="#16324f" text-anchor="middle">Findings</text>
+<text x="1425" y="329" font-family="sans-serif" font-size="17" fill="#44566a" text-anchor="middle">Auffaelligkeiten Excel + JSON</text>
+<rect x="1630" y="240" width="330" height="130" rx="14" fill="#fff7e6" stroke="#b7791f" stroke-width="3" stroke-dasharray="12 9"/>
+<text x="1795" y="284" font-family="sans-serif" font-size="22" font-weight="bold" fill="#16324f" text-anchor="middle">TIM Flow / Jira</text>
+<text x="1795" y="312" font-family="sans-serif" font-size="22" font-weight="bold" fill="#16324f" text-anchor="middle">(planned)</text>
+<text x="1795" y="343" font-family="sans-serif" font-size="17" fill="#44566a" text-anchor="middle">one workflow task per finding</text>
+<rect x="1630" y="470" width="330" height="130" rx="14" fill="#fff7e6" stroke="#b7791f" stroke-width="3" stroke-dasharray="12 9"/>
+<text x="1795" y="514" font-family="sans-serif" font-size="22" font-weight="bold" fill="#16324f" text-anchor="middle">Reply + reminder</text>
+<text x="1795" y="542" font-family="sans-serif" font-size="22" font-weight="bold" fill="#16324f" text-anchor="middle">(planned)</text>
+<text x="1795" y="573" font-family="sans-serif" font-size="17" fill="#44566a" text-anchor="middle">every 2 weeks, human approves</text>
+<rect x="1260" y="470" width="330" height="130" rx="14" fill="#eaf1f8" stroke="#35506b" stroke-width="3"/>
+<text x="1425" y="528" font-family="sans-serif" font-size="22" font-weight="bold" fill="#16324f" text-anchor="middle">Re-check verify</text>
+<text x="1425" y="559" font-family="sans-serif" font-size="17" fill="#44566a" text-anchor="middle">fresh export, never blind-close</text>
+<rect x="460" y="470" width="330" height="130" rx="14" fill="#fff7e6" stroke="#b7791f" stroke-width="3" stroke-dasharray="12 9"/>
+<text x="625" y="514" font-family="sans-serif" font-size="22" font-weight="bold" fill="#16324f" text-anchor="middle">Evidence pack</text>
+<text x="625" y="542" font-family="sans-serif" font-size="22" font-weight="bold" fill="#16324f" text-anchor="middle">(planned)</text>
+<text x="625" y="573" font-family="sans-serif" font-size="17" fill="#44566a" text-anchor="middle">input hash + rules version</text>
+<rect x="860" y="470" width="330" height="130" rx="14" fill="#eaf1f8" stroke="#35506b" stroke-width="3"/>
+<text x="1025" y="514" font-family="sans-serif" font-size="22" font-weight="bold" fill="#16324f" text-anchor="middle">Document files + AI</text>
+<text x="1025" y="542" font-family="sans-serif" font-size="22" font-weight="bold" fill="#16324f" text-anchor="middle">triage</text>
+<text x="1025" y="573" font-family="sans-serif" font-size="17" fill="#44566a" text-anchor="middle">mock provider, flag only</text>
+<rect x="860" y="80" width="330" height="105" rx="14" fill="#eaf1f8" stroke="#35506b" stroke-width="3"/>
+<text x="1025" y="126" font-family="sans-serif" font-size="22" font-weight="bold" fill="#16324f" text-anchor="middle">se-rules.yaml</text>
+<text x="1025" y="156" font-family="sans-serif" font-size="17" fill="#44566a" text-anchor="middle">thresholds + required documents</text>
+<rect x="60" y="800" width="330" height="130" rx="14" fill="#eaf1f8" stroke="#35506b" stroke-width="3"/>
+<text x="225" y="858" font-family="sans-serif" font-size="22" font-weight="bold" fill="#16324f" text-anchor="middle">Workbook .xlsx</text>
+<text x="225" y="889" font-family="sans-serif" font-size="17" fill="#44566a" text-anchor="middle">read-only, macros never run</text>
+<rect x="460" y="800" width="330" height="130" rx="14" fill="#eaf1f8" stroke="#35506b" stroke-width="3"/>
+<text x="625" y="858" font-family="sans-serif" font-size="22" font-weight="bold" fill="#16324f" text-anchor="middle">WorkbookView</text>
+<text x="625" y="889" font-family="sans-serif" font-size="17" fill="#44566a" text-anchor="middle">formulas + cached values</text>
+<rect x="860" y="800" width="330" height="130" rx="14" fill="#eaf1f8" stroke="#35506b" stroke-width="3"/>
+<text x="1025" y="858" font-family="sans-serif" font-size="22" font-weight="bold" fill="#16324f" text-anchor="middle">Check engine</text>
+<text x="1025" y="889" font-family="sans-serif" font-size="17" fill="#44566a" text-anchor="middle">6 rule types, rules in YAML</text>
+<rect x="1260" y="800" width="330" height="130" rx="14" fill="#eaf1f8" stroke="#35506b" stroke-width="3"/>
+<text x="1425" y="858" font-family="sans-serif" font-size="22" font-weight="bold" fill="#16324f" text-anchor="middle">Report</text>
+<text x="1425" y="889" font-family="sans-serif" font-size="17" fill="#44566a" text-anchor="middle">Markdown + JSON, exit 0/1/2</text>
+<text x="60" y="1088" font-family="sans-serif" font-size="17" fill="#44566a">Solid = in code today.  Dashed = planned adapter.  Core: read-only, offline, no secrets.  Human decides.</text></svg>

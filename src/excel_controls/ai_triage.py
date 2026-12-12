@@ -174,6 +174,7 @@ def ai_triage_findings(
             severity=config.severity_qualitative,
             first_seen=as_of.isoformat(),
             control_date=as_of.isoformat(),
+            rulebook_version=config.rulebook_version,
             note=(f"AI pre-check ({result.provider}/"
                   f"{result.model_version}, confidence "
                   f"{result.confidence:.2f}): {result.summary} "

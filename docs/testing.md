@@ -19,7 +19,7 @@ in tests and demos is synthetic.
 Run everything:
 
 ```bash
-.venv/bin/python -m pytest -q        # 91 passed at time of writing
+.venv/bin/python -m pytest -q        # 106 passed at time of writing
 .venv/bin/ruff check src tests demo tools
 ```
 
@@ -51,8 +51,8 @@ Preconditions: fresh checkout, `.venv` installed, demo generated
    5 findings. Open `demo/findings-broken.md`; each finding names
    rule, severity, cell, expected vs. actual.
 2. **Quantitative wave.** Run the SE-Auftrag demo command. Expect
-   exit 1, 2,356 orders, 429 open Auffälligkeiten (239 age +
-   134 documents) at seed 20261211, as-of 2026-12-11. Open
+   exit 1, 2,356 orders, 429 open Auffälligkeiten (239 age + 146 documents +
+   39 four-eyes + 3 evidence freshness + 2 third-party register) at seed 20261211, as-of 2026-12-11. Open
    `demo/auffaelligkeiten.xlsx`: filter by one Bearbeiter; check
    due dates are creation + 3 calendar months; check the Summary
    and Dokumentenmatrix sheets agree with the findings sheet.
@@ -126,5 +126,31 @@ flag-only qualitative rule.
   configurable; findings rate now 14.4% on the demo slice.
 - Known limits kept: Excel ingest reads the first sheet only;
   JSON `generated_at` makes byte-identical re-runs differ in that
-  one field (counts/IDs are stable); qualitative triage sees
-  extracts, not real documents.
+  one field (counts/IDs are stable); qualitative triage also opens real
+  document files (`documents.py`); extracts remain supported.
+
+
+## Development routes: Muse, Copilot, Kiro
+
+Three build/review routes, one set of guardrails
+(`.kiro/steering/product.md`): flag-only qualitative triage, human
+decides, synthetic data only, no claimed real-bank formats, counts
+in sync, `interview-story.md` never published.
+
+1. **Muse** — implementation, senior architecture review, test
+   and demo verification from a clean state.
+2. **GitHub Copilot (VS Code)** — second reviewer; exact prompts
+   above. Record accepted findings as tests; reject suggestions
+   that invent real-system formats or weaken flag-only.
+3. **Kiro agent** — open the project folder in Kiro. Steering files
+   in `.kiro/steering/` give it persistent context; the spec in
+   `.kiro/specs/se-controls-automation/` holds `requirements.md`
+   (EARS acceptance criteria), `design.md`, and `tasks.md`. Approve
+   requirements -> design -> tasks, run tasks one at a time, and
+   after each task run `.venv/bin/python -m pytest -q` and
+   `.venv/bin/ruff check src tests demo tools` and review the diff
+   before continuing.
+
+The owner also mentioned "IQ" (12 Dec 2026) alongside Copilot and
+Kiro — exact name/product still to confirm, so it is not documented
+as a route yet.

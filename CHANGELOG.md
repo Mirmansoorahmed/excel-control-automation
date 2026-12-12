@@ -1,5 +1,23 @@
 # Changelog
 
+## End-to-end data-flow loop — 2026-12-12
+
+- `docs/data-flow.md` + diagram (`docs/data-flow.svg/.png`): full
+  loop quantitative -> finding -> task/email -> reply tracking ->
+  re-check -> qualitative vs. rulebook -> human decision ->
+  verified close, with 100-Auftrag worked example.
+- `workflow.py`: state machine with guards (no close without human
+  accept + verified re-check, no qualitative before quantitative
+  pass without recorded override), outbox email/reply records
+  (never sends), 14-day reminder timer, reminder/loop escalation,
+  idempotent ingest, evidence pack with SHA-256, deterministic
+  100-Auftrag simulation. CLI: `control-check workflow-demo`.
+- Rulebook/template version (`qualitative.rulebook_version` in
+  `se-rules.yaml`) recorded on every finding and evidence pack;
+  workflow timers/limits under `workflow:` in the same YAML.
+- Kiro steering/spec files (`.kiro/`) and fixed architecture
+  diagram labels. 106 tests total.
+
 ## Senior review + document opening — 2026-12-11
 
 - Independent senior review (`docs/senior-review.md`): verdict,

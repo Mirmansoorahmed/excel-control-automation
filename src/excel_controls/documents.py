@@ -337,6 +337,7 @@ def document_file_findings(
             severity=config.severity_qualitative,
             first_seen=as_of.isoformat(),
             control_date=as_of.isoformat(),
+            rulebook_version=config.rulebook_version,
             note=(f"File {doc_file.path.name} ({', '.join(meta)}). "
                   "Triage only: automation opens and marks, a human "
                   "decides. No content judgement, no auto-pass."),

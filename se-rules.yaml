@@ -35,6 +35,10 @@ se_auftraege:
       - xxx
       - platzhalter
     approval_section: Freigabe
+    # Which rulebook/template version the qualitative check is
+    # matched against; recorded on findings + evidence pack.
+    # Exact internal SE-Prozess version: confirm with the team.
+    rulebook_version: "SE-Prozess template v1 (version to confirm with team)"
 
   # DORA/ECB-derived controls (docs/dora-ecb-controls.md).
   # Four-eyes: Freigeber must differ from Bearbeiter.
@@ -53,3 +57,11 @@ se_auftraege:
   # (DORA Art. 28).
   third_party:
     register_required: true
+
+  # End-to-end loop (docs/data-flow.md). Timers/limits are design
+  # assumptions to confirm with the owning team. The system records
+  # drafts/approvals/sent/replies; it never auto-sends email.
+  workflow:
+    reminder_days: 14
+    max_reminders: 3
+    max_loops: 4

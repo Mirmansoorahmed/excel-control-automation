@@ -185,7 +185,7 @@ New rule = new entry in `rules.yaml`. See [`docs/controls.md`](docs/controls.md)
 
 ```bash
 .venv/bin/python -m pytest -q
-# 91 passed
+# 106 passed
 ```
 
 Tests cover every rule (pass + fail), CLI exit codes, the read-only
@@ -216,12 +216,16 @@ excel-control-automation/
 │   ├── evaluator.py      # minimal, safe formula evaluation (SUM, arithmetic)
 │   ├── engine.py         # one checker per rule type -> findings
 │   ├── report.py         # Markdown + JSON reporters
+│   ├── documents.py      # open real document files, flag-only triage
+│   ├── ai_triage.py      # AI provider interface + deterministic mock
+│   ├── workflow.py       # end-to-end state machine, outbox/reply
+│                         # tracking, 100-Auftrag simulation
 │   └── se_auftraege.py   # SE-Auftrag ingest, quantitative checks,
 │                         # re-check, qualitative triage, Excel output
-├── rules.yaml            # the 5 demo control rules
+├── rules.yaml            # workbook demo control rules
 ├── se-rules.yaml         # SE-Auftrag rules (age, required documents)
 ├── demo/                 # demo generators + workbooks/exports + reports
-├── tests/                # pytest: 79 tests
+├── tests/                # pytest: 106 tests
 ├── docs/                 # phases, architecture, testing, decisions, controls, security, demo data
 ├── tools/                # architecture diagram generator (Pillow)
 └── interview-story.md    # German 60–90s interview story + draft CV bullets
@@ -240,6 +244,17 @@ excel-control-automation/
   AI pre-check (mock provider in code, `--ai-triage mock`,
   flag-only, human decides) + TIM Flow primary / Jira proposal:
   [`docs/ai-and-workflow.md`](docs/ai-and-workflow.md)
+- Full data-flow loop (quantitative -> finding -> email/reply
+  tracking -> re-check -> qualitative vs. rulebook -> human
+  decision -> verified close), state machine in code, 100-Auftrag
+  worked example: [`docs/data-flow.md`](docs/data-flow.md)
+
+```bash
+control-check workflow-demo --rules se-rules.yaml
+# 100 synthetic Aufträge: 73 quant-ok / 27 findings -> reminder loop
+# -> re-check -> qualitative -> human; final 88 abgeschlossen,
+# 12 eskaliert. Sends nothing, connects to nothing.
+```
 
 ```bash
 control-check se-auftraege demo/se-auftraege-export.csv se-rules.yaml \
@@ -247,3 +262,26 @@ control-check se-auftraege demo/se-auftraege-export.csv se-rules.yaml \
   --ai-triage mock --json demo/auffaelligkeiten-ai.json
 # -> 443 open (429 quantitative + qualitative + AI pre-check flags)
 ```
+
+
+## Development workflow — Muse, Copilot, Kiro
+
+This project is built/reviewed through three routes; all three must
+follow the same guardrails (flag-only qualitative, human decides,
+synthetic data only, counts in sync — see `.kiro/steering/`):
+
+1. **Muse** — architecture, senior review, implementation and
+   testing in the owner's Muse workspace.
+2. **GitHub Copilot in VS Code** — second reviewer with the exact
+   prompts in [`docs/testing.md`](docs/testing.md) (Copilot Student;
+   its output is a review aid, not proof).
+3. **Kiro agent** — spec-driven development. Open this folder in
+   Kiro; it reads the steering files in `.kiro/steering/`
+   (`product.md`, `tech.md`, `structure.md`) for project context and
+   the spec in `.kiro/specs/se-controls-automation/`
+   (`requirements.md` with EARS acceptance criteria, `design.md`,
+   `tasks.md`). Review each spec stage, then run tasks one at a time
+   from `tasks.md` and check the diff + tests after each task.
+
+The owner also mentioned a tool called "IQ" (12 Dec 2026) — exact
+name/product to confirm before it is documented or used here.
