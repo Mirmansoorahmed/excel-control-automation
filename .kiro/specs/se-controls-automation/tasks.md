@@ -2,8 +2,13 @@
 
 Run tasks in order; review each change before the next.
 Done items reflect actual code today (106 tests passing).
+Aligned 12 Dec 2026 to `docs/design-from-scratch.md` phases 0–7:
+Phase 0 scratch design done; Phases 1–2 done; Phase 3 workflow
+sync planned; Phase 4 partial; Phase 5 planned; Phase 6 planned;
+Phase 7 AI pilot partial (mock). Workbook tasks are legacy,
+outside the main compliance design.
 
-## Done (Phases 0–2 + DORA/ECB controls + AI mock)
+## Done (Phase 0 scratch design, Phases 1–2, DORA/ECB controls, AI mock)
 
 - [x] 1. Architecture, data model, phases plan (`docs/phases.md`)
 - [x] 2. Workbook control rules engine + CLI exit codes 0/1/2
@@ -22,6 +27,10 @@ Done items reflect actual code today (106 tests passing).
       (`--ai-triage mock`, human-review enforced) + reminder drafts
 - [x] 11. Kiro steering + spec files (this folder) and
       Copilot/Kiro development workflow docs
+- [x] 11b. Scratch design of record + diagram
+      (`docs/design-from-scratch.md`,
+      `docs/design-architecture.svg`) — compliance flow only,
+      workbook module legacy/secondary
 
 ## Next (Phase 3/3b — workflow sync, TIM primary / Jira proposal)
 

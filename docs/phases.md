@@ -1,5 +1,10 @@
 # Phases — plan before code
 
+Aligned 12 Dec 2026 to the scratch design of record,
+[`design-from-scratch.md`](design-from-scratch.md) §8 (phases
+0–7, reuse/rebuild/discard). This file keeps the per-phase
+detail; the scratch design wins on framing.
+
 This project is a **fictional lab project with synthetic data**. The
 phases below describe how the logic would be taken toward a real
 control team step by step, and — just as important — what each phase
@@ -13,13 +18,14 @@ design exists, code incomplete · **planned** = design only.
 
 | Phase | Theme | Status |
 | --- | --- | --- |
-| 0 | Architecture & data model | done (this document + `architecture.md`) |
-| 1 | Realistic synthetic data + quantitative controls | done |
-| 2 | Qualitative triage (flag-only) | done (triage), human process planned |
-| 3 | TIM Flow workflow integration | planned (generic export design) |
-| 4 | Production hardening | partial (design + performance measured) |
+| 0 | Scratch design & domain model | done (`design-from-scratch.md` + diagram) |
+| 1 | Quantitative controls + synthetic data story | done |
+| 2 | Qualitative flag-only triage, real files | done (triage + AI mock), human process planned |
+| 3 | Workflow sync: TIM primary, Jira proposal | planned (state machine/outbox done, adapter not built) |
+| 4 | Production hardening: scheduler, store, RBAC, retention | partial (design + performance measured) |
 | 5 | Pilot / UAT & audit evidence | planned |
 | 6 | Octane API adapter | planned (design only, no access claimed) |
+| 7 | AI triage pilot, internal model only | partial (mock provider done, real model planned) |
 
 ---
 

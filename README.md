@@ -40,8 +40,22 @@ AI triage is a deterministic mock behind a provider interface.
 
 ## Architecture
 
-![Architecture](docs/architecture.svg)
+Designed from scratch, compliance-first, after the transcript
+audit: [`docs/design-from-scratch.md`](docs/design-from-scratch.md)
+is the design of record — §0 rules first (DORA law + EZB/ECB
+Central Bank supervision + ISM + internal Vorgaben -> SE-Prozess
+rulebook -> control catalogue -> quantitative rules + qualitative
+template), five basic control examples, her tools first
+(Octane, Python script, Excel, SharePoint -> Outlook -> TIM,
+DekaGPT), rulebook matching, Octane API data path, then problem,
+principles, actors, domain model, architecture, data-flow loop,
+phases 0–7, testing, production plan, open questions. The
+88-page rulebook itself is not in this repo; matching is designed,
+not claimed.
 
+![Scratch design architecture](docs/design-architecture.svg)
+
+Design from scratch: [`docs/design-from-scratch.md`](docs/design-from-scratch.md) ·
 Phases: [`docs/phases.md`](docs/phases.md) ·
 Details: [`docs/architecture.md`](docs/architecture.md) ·
 Data flow: [`docs/data-flow.md`](docs/data-flow.md) ·
@@ -241,7 +255,11 @@ control-check se-auftraege demo/se-auftraege-export.csv se-rules.yaml \
 ```
 
 
-## Development workflow — Muse, Copilot, Kiro
+## Development workflow — Muse, Copilot, Kiro (build tools only)
+
+Kiro and Copilot are tools this project is built *with* — they
+are **not** components of the compliance system, do not appear
+in the architecture diagram, and the system design needs neither.
 
 This project is built/reviewed through three routes; all three must
 follow the same guardrails (flag-only qualitative, human decides,

@@ -1,5 +1,56 @@
 # Changelog
 
+## Rules layer, tools, rulebook matching, Octane API — 2026-12-12
+
+- Owner correction: rules must be visible first. Diagram
+  regenerated from scratch with a green rules layer on top
+  (DORA + EZB/ECB + ISM + internal -> SE-Prozess rulebook
+  ~88 pages versioned -> control catalogue YAML -> quantitative
+  rules + qualitative template), generic tool icons per step
+  (book/database/funnel/check/list/bell/envelope/document/
+  person/archive/warning, no vendor logos), tool names in step
+  labels (Octane, Python rules, Excel/JSON, SharePoint ->
+  Outlook -> TIM, email, PDF/Word + DekaGPT/AI flag-only).
+  Rendered and visually verified full-size + crops.
+- `docs/design-from-scratch.md` new §0: which rules are which
+  (DORA = EU law; EZB/ECB = Central Bank supervision and
+  evidence requests, ECB cloud guide = supervisory expectation
+  not new law; EBA != ECB; ISM unexplained), five basic control
+  examples end to end (documents before closure, 3-month
+  closure, four-eyes, template completeness, evidence
+  freshness/register; interview vs regulation basis labelled),
+  automating quantitative (deterministic) + qualitative
+  (AI flag-only) in one findings loop, her tools first table
+  (Octane, Python script, Excel, SharePoint ending -> Outlook
+  Q1 -> TIM, DekaGPT, Teams/Planner; Jira proposal-only),
+  88-page rulebook matching design (we do not have it;
+  obligations -> catalogue -> YAML/template -> findings cite
+  rulebook version/section; fictional-clause worked example),
+  Octane API data path (public REST/paging/auth facts cited,
+  DekaBank unknowns listed, export/API share one ingest).
+- Kiro/Copilot clarified everywhere as build tools only, not
+  system components (README, design §0.4/§9, diagram footer).
+- No code/count change: 106 tests, demo 429/434/443.
+
+## Scratch design + plan — 2026-12-12
+
+- `docs/design-from-scratch.md`: complete compliance-first design
+  of record — problem, principles, actors, domain model, control
+  catalogue, system architecture, 100-Auftrag data-flow loop and
+  state machine, phases 0–7 with entry/exit criteria, testing
+  strategy, production plan, open questions for the team.
+  Interview evidence / DORA-EZB research / proposal kept apart;
+  she gave no concrete DORA example.
+- `docs/design-architecture.svg/.png` (+ generator
+  `tools/make_design_diagram.py`): scratch architecture diagram,
+  compliance flow only, no workbook/formula box; rendered and
+  visually verified, no overlap/clipping.
+- README leads with the scratch design; `docs/phases.md` and
+  `.kiro` spec tasks aligned to phases 0–7 (done vs planned
+  honest). Workbook formula checker stays secondary/legacy,
+  outside the main design. No code/count change: 106 tests,
+  demo 429/434/443.
+
 ## Transcript audit + framing correction — 2026-12-12
 
 - `docs/transcript-audit.md`: full timestamped audit. She described
